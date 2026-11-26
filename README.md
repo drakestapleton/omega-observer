@@ -1,5 +1,19 @@
 # Omega Observer — Pure-Omega Browser Game Pacer, VerdantUI Observer Prism & UOR-Matmul Exact Backend
 
+![Playing Unplayable Games — Sovereign Intelligence™ Verified Silicon Receipts](docs/press/assets/omega-unplayable-games-hero.jpg)
+
+## Press Kit, Technical Whitepaper & Brochure
+
+> **Sovereign, not super:** intelligence you own, run on hardware you own, and can check yourself.
+
+- **Print-Ready 4-Page Technical Brochure (PDF):** [`docs/press/omega-unplayable-games-brochure.pdf`](docs/press/omega-unplayable-games-brochure.pdf) · Interactive HTML: [`docs/press/TECHNICAL-BROCHURE.html`](docs/press/TECHNICAL-BROCHURE.html)
+- **Full Technical Whitepaper (PDF & Markdown):** [`docs/press/omega-unplayable-games-whitepaper.pdf`](docs/press/omega-unplayable-games-whitepaper.pdf) · [`docs/press/WHITEPAPER-UNPLAYABLE-GAMES.md`](docs/press/WHITEPAPER-UNPLAYABLE-GAMES.md)
+- **Advertising, Press & Social Launch Kit:** [`docs/press/ADVERTISING-LAUNCH-KIT.md`](docs/press/ADVERTISING-LAUNCH-KIT.md)
+- **High-Resolution Architecture & Benchmark Cards (`< 1 MB`):** [`omega-unplayable-games-hero.jpg`](docs/press/assets/omega-unplayable-games-hero.jpg) · [`omega-full-apu-card.jpg`](docs/press/assets/omega-full-apu-card.jpg) · [`omega-sdot-jit-card.jpg`](docs/press/assets/omega-sdot-jit-card.jpg) · [`omega-brochure-cover.jpg`](docs/press/assets/omega-brochure-cover.jpg)
+- **Live Press Room & Downloads:** https://www.aienos.com/press/ · **SHA-256 Manifest:** [`docs/press/SHA256SUMS.txt`](docs/press/SHA256SUMS.txt)
+
+---
+
 One inspectable, zero-telemetry repository uniting three sovereign components:
 
 1. **VerdantUI Observer Prism (`verdant-prism/omega-play-observer.holo`)** — Verified `verdant-ui/holo/1` archive (41.5 KB, `sha256:3a8551b3a22f57537fb0a6e5bae9eb29404d0e9b06bd27038ed5609830322299`) that imports directly into **[VerdantUI Observer](https://afflom.github.io/VerdantUI/)** with zero upstream edits. Wires a 40,000-entity zero-allocation `Float32Array` browser-game arena, live 60-scene FIPS 180-4 4K Merkle studio, and live `UOR-Foundation/uor-matmul` `CD-22` exact engine (`i8`, `Trop<i8>`, real 256×8 `E8_I8` lattice) directly into VerdantUI's `ObserverStreamBus`, `window.verdant.sense.inspectCanvas()`, and bidirectional `window.verdant.onInput()`.
