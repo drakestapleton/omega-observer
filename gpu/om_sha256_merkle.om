@@ -1,0 +1,227 @@
+om2
+note SPDX-License-Identifier: Apache-2.0
+note om_sha256_merkle.om: Pure seeded-OM-2 FIPS 180-4 SHA-256 verifier for Full-APU
+note Merkle roots and E8_I8 output digests. Reads raw bytes from fd 0 (stdin),
+note prints 64-char lowercase hex SHA-256 digest + newline to fd 1 (stdout).
+note Zero libc, zero C, zero unsafe, compiled by pinned seed/out/omc.
+
+const IO_CHUNK ulong 65536
+
+global gK uint 64
+global gSt uint 8
+global gBlk uchar 64
+global gW uint 64
+global gIo uchar 65536
+global gDig uchar 32
+global gHex uchar 65
+
+text tHex "0123456789abcdef"
+
+fn shaKInit to void
+put gK 0 0x428a2f98
+put gK 1 0x71374491
+put gK 2 0xb5c0fbcf
+put gK 3 0xe9b5dba5
+put gK 4 0x3956c25b
+put gK 5 0x59f111f1
+put gK 6 0x923f82a4
+put gK 7 0xab1c5ed5
+put gK 8 0xd807aa98
+put gK 9 0x12835b01
+put gK 10 0x243185be
+put gK 11 0x550c7dc3
+put gK 12 0x72be5d74
+put gK 13 0x80deb1fe
+put gK 14 0x9bdc06a7
+put gK 15 0xc19bf174
+put gK 16 0xe49b69c1
+put gK 17 0xefbe4786
+put gK 18 0x0fc19dc6
+put gK 19 0x240ca1cc
+put gK 20 0x2de92c6f
+put gK 21 0x4a7484aa
+put gK 22 0x5cb0a9dc
+put gK 23 0x76f988da
+put gK 24 0x983e5152
+put gK 25 0xa831c66d
+put gK 26 0xb00327c8
+put gK 27 0xbf597fc7
+put gK 28 0xc6e00bf3
+put gK 29 0xd5a79147
+put gK 30 0x06ca6351
+put gK 31 0x14292967
+put gK 32 0x27b70a85
+put gK 33 0x2e1b2138
+put gK 34 0x4d2c6dfc
+put gK 35 0x53380d13
+put gK 36 0x650a7354
+put gK 37 0x766a0abb
+put gK 38 0x81c2c92e
+put gK 39 0x92722c85
+put gK 40 0xa2bfe8a1
+put gK 41 0xa81a664b
+put gK 42 0xc24b8b70
+put gK 43 0xc76c51a3
+put gK 44 0xd192e819
+put gK 45 0xd6990624
+put gK 46 0xf40e3585
+put gK 47 0x106aa070
+put gK 48 0x19a4c116
+put gK 49 0x1e376c08
+put gK 50 0x2748774c
+put gK 51 0x34b0bcb5
+put gK 52 0x391c0cb3
+put gK 53 0x4ed8aa4a
+put gK 54 0x5b9cca4f
+put gK 55 0x682e6ff3
+put gK 56 0x748f82ee
+put gK 57 0x78a5636f
+put gK 58 0x84c87814
+put gK 59 0x8cc70208
+put gK 60 0x90befffa
+put gK 61 0xa4506ceb
+put gK 62 0xbef9a3f7
+put gK 63 0xc67178f2
+end
+
+fn shaInit to void
+put gSt 0 0x6a09e667
+put gSt 1 0xbb67ae85
+put gSt 2 0x3c6ef372
+put gSt 3 0xa54ff53a
+put gSt 4 0x510e527f
+put gSt 5 0x9b05688c
+put gSt 6 0x1f83d9ab
+put gSt 7 0x5be0cd19
+end
+
+fn shaSched to void
+for i ulong 16
+q = mul i 4
+b0 = shl uint get gBlk q 24
+b1 = shl uint get gBlk add q 1 16
+b2 = shl uint get gBlk add q 2 8
+b3 = uint get gBlk add q 3
+put gW i or or b0 b1 or b2 b3
+end
+for i ulong 48
+j = add i 16
+x = get gW sub j 15
+s0 = xor xor rotr x 7 rotr x 18 shr x 3
+y = get gW sub j 2
+s1 = xor xor rotr y 17 rotr y 19 shr y 10
+put gW j add add get gW sub j 16 s0 add get gW sub j 7 s1
+end
+end
+
+fn shaT1 e uint f uint g uint h uint ki uint wi uint to uint
+s1 = xor xor rotr e 6 rotr e 11 rotr e 25
+ch = xor and e f and xor e 0xffffffff g
+ret add add add h s1 ch add ki wi
+end
+
+fn shaT2 a uint b uint c uint to uint
+s0 = xor xor rotr a 2 rotr a 13 rotr a 22
+maj = or or and a b and a c and b c
+ret add s0 maj
+end
+
+fn shaCompress to void
+shaSched
+a = get gSt 0
+b = get gSt 1
+c = get gSt 2
+d = get gSt 3
+e = get gSt 4
+f = get gSt 5
+g = get gSt 6
+h = get gSt 7
+for i ulong 64
+t1 = shaT1 e f g h get gK i get gW i
+t2 = shaT2 a b c
+h = g
+g = f
+f = e
+e = add d t1
+d = c
+c = b
+b = a
+a = add t1 t2
+end
+put gSt 0 add get gSt 0 a
+put gSt 1 add get gSt 1 b
+put gSt 2 add get gSt 2 c
+put gSt 3 add get gSt 3 d
+put gSt 4 add get gSt 4 e
+put gSt 5 add get gSt 5 f
+put gSt 6 add get gSt 6 g
+put gSt 7 add get gSt 7 h
+end
+
+fn shaFinish totalBytes ulong bp ulong to void
+put gBlk bp uchar 0x80
+bp = add bp 1
+if gt bp 56
+while lt bp 64 bound 65
+put gBlk bp 0
+bp = add bp 1
+end
+shaCompress
+bp = 0
+end
+while lt bp 56 bound 65
+put gBlk bp 0
+bp = add bp 1
+end
+bits = mul totalBytes 8
+for i ulong 8
+put gBlk add 56 i uchar and shr bits mul sub 7 i 8 255
+end
+shaCompress
+for i ulong 8
+w = get gSt i
+q = mul i 4
+put gDig q uchar and shr w 24 255
+put gDig add q 1 uchar and shr w 16 255
+put gDig add q 2 uchar and shr w 8 255
+put gDig add q 3 uchar and w 255
+end
+end
+
+fn main to int
+shaKInit
+shaInit
+tot = ulong 0
+bp = ulong 0
+while eq ulong 1 ulong 1 bound 65536
+n = read 0 gIo 0 IO_CHUNK
+if lt n 0
+ret 1
+end
+if eq n 0
+shaFinish tot bp
+for i ulong 32
+v = ulong get gDig i
+put gHex mul i 2 get tHex shr v 4
+put gHex add mul i 2 1 get tHex and v 15
+end
+put gHex 64 uchar 10
+w = write 1 gHex 0 65
+if ne w 65
+ret 2
+end
+ret 0
+end
+un = ulong n
+tot = add tot un
+for i ulong un bound 65537
+put gBlk bp get gIo i
+bp = add bp 1
+if eq bp 64
+shaCompress
+bp = 0
+end
+end
+end
+ret 3
+end

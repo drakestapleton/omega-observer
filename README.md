@@ -61,7 +61,28 @@ Measured on NVIDIA DGX Spark (`spark-b87b`, Grace Cortex-X925 pinned via `taskse
 | `e8_tabulated` (`8×512×2048`) | `8×512×2048` | **PASS** | 1802.26 | 2204.13 | 4.6545 | **3.8059** | **1.22×** |
 | `e8_tabulated` (`16×512×1024`) | `16×512×1024` | **PASS** | 1325.63 | 3147.48 | 6.3280 | 2.6652 | 2.37× |
 
-**Honest takeaway:** On dense integer dot products (`Q8_dot`), scalar `seed/out/omc` trails hand-written NEON `vdotq_s32` by ~84× until `seed/ng` `a6_svec` lands. Switching to `UOR-Foundation/uor-matmul`'s zero-multiply `E8_I8` tabulated codebook algebra cuts that gap to **1.22×–2.65×** of full LLVM `--release -C target-cpu=native` Rust — hitting **4.54 Gmac/s** from a **12 KB zero-libc pure `.om` binary** over a `#![forbid(unsafe_code)]` Unix pipe with 100% `CD-22` bit-exact parity.
+**Baseline takeaway:** On dense integer dot products (`Q8_dot`), scalar `seed/out/omc` trailed hand-written NEON `vdotq_s32` by ~84× before `seed/ng` `a6_svec` SDOT. Switching to `UOR-Foundation/uor-matmul`'s zero-multiply `E8_I8` tabulated codebook algebra cut that gap to **1.22×–2.65×** of full LLVM `--release -C target-cpu=native` Rust — hitting **4.54 Gmac/s** from a **12 KB zero-libc pure `.om` binary** over a `#![forbid(unsafe_code)]` Unix pipe with 100% `CD-22` bit-exact parity.
+
+## Unplayable Games — Beating LLVM Rust & Running Full-APU Zero-CUDA Co-Execution
+
+Instead of competing only on dense scalar loops, `omega-observer` ships three architectural upgrades verified bit-for-bit (`OMEGA_UOR_UNPLAYABLE_GAMES_CD22 PASS` + `16/16` SM121 `bad=0 PASS` + `449,318` CPU ops `0` mismatches):
+
+1. **Game #1 — Weight-to-Code Partial-Evaluating `E8_I8` JIT (`om/e8_jit_gen.om`, zero weight RAM, zero multiplies, 1T vs 1T):**
+   - Compiles the real `E8_I8` codebook + `W` directly into straight-line pure-OM-2 bit-shifts (`<< 4`, `<< 5`) and adds/subs, erasing every zero weight (`36.1%–84.7%` erased).
+   - **DGX Spark Grace X925 (`MEASURED_DGX_SPARK_GRACE_A64`):** Wins **10/10** shapes — **1.54×–7.73×** dense (`1x512x256` `18.53 us` vs `143.28 us`) and **11.38×–21.44×** at `75%` zero codes (`1x512x256` **`6.75 us` vs `144.77 us`**, `21.82 ms` compile, `159`-call break-even).
+   - **Apple M2 (`MEASURED_MACBOOK_M2_ARM64`):** Wins **9/10** shapes (**1.35×–7.22×**). Honest regression: `16x128x256` `0%` zero codes is `0.50×` (371 KB straight-line binary spills M2 L1i; flips to `1.72×` at `75%` zero codes).
+2. **Game #2 — Algebraic 4×-Unrolled `E8_I8`, Exact Merkle Delta (`C_new = C_old + ΔA × W^T`), & Multi-Core Parallel (`om/omega_uor_worker.om`, `om/omega_uor_x925.om`):**
+   - **Single-Core 1T vs 1T (DGX Spark X925):** Beats `--release -C target-cpu=native` LLVM Rust `uor-matmul` even **stateless** on `8x512x2048` (**2.51×**, `730.55 us` vs `1836.64 us`) and `16x512x1024` (**1.80×**), and with cached transposed `W` hits **2.95×** (`13.48 GMAC/s`), **1.94×** (`12.20 GMAC/s`), and **1.25×** (`14.85 GMAC/s` on `1x1024x4096`; honest stateless regression `0.39×` from piping 512 KB `W` for `M=1`).
+   - **Exact Algebraic Merkle Delta (~10% changed rows, 1T vs 1T):** **4.99×–9.86×** faster on DGX Spark (**`71.51` eff. GMAC/s** on `32x512x2048`) and **4.11×–6.72×** faster on Apple M2 (and **7.37×–12.25×** / **`80.81` eff. GMAC/s** on M2 4× P-core pool).
+   - **10× Grace X925 Parallel (`om/omega_uor_x925.om`, `fork+cpuset` `0xf83e0`):** Up to **4.05×** (**`31.59 GMAC/s`**) on `32x512x2048` cached (honest bottleneck: ~400–600 us 9-pipe IPC makes `M=1` `0.38×–0.54×` slower than 1T).
+   - Full raw tables & JSON receipt: [`docs/evidence/uor_unplayable_games_receipt.md`](docs/evidence/uor_unplayable_games_receipt.md) · [`docs/evidence/uor_unplayable_games_receipt.json`](docs/evidence/uor_unplayable_games_receipt.json).
+3. **Game #3 — Simultaneous Full-APU Co-Execution on DGX Spark GB10 + All 20 Grace Cores (Zero CUDA / Zero `nvidia.ko`, `gpu/`):**
+   - Measured inside exclusive `spark-window` `20261126T232314Z-b68099` (`verdict: quiet machine`, `nvrm_errors_delta=0`, `0` `/dev/nvidia*`, `0` `nvidia*` modules, `/dev/aien-gpu` active).
+   - **Arm 3c (All 20/20 Grace cores `0..19` + 48 SM121 SMs, coarse `K=131072`, 3-trial medians):**
+     - **GB10 GPU (`ollm-gb10` NVFP4 `OMMA.SF.16864` in-register microbench):** **`467.26 TF`** (`93.45%` of 500 TF peak, **`98.42%` retention** vs `474.75 TF` standalone; `16/16` runs `checked=68 bad=0 PASS`).
+     - **Grace 20-Core CPU (`20×` pinned `omega-uor-worker` `E8_I8 8x512x2048` + pure-OM-2 FIPS 180-4 SHA-256 Merkle chain):** **`132.46 Gmac/s`** (**`95.58%` retention** vs `138.58 Gmac/s` standalone, **`28.7×`** 1T Rust `uor-matmul`) + **`2,069.6 MB/s`** live SHA-256 Merkle hashing strictly inside the active GPU window (`0` bit mismatches across `449,318` timed matmuls).
+   - **Honest host-feeder finding:** Fine-grained `0.60 ms` launches (`K=8192`, `1,667` kicks/s) under `20/20` saturated `nice 0` CPU cores drop GPU to `238.74 TF` (`52.81%`, Arm 3a) due to CFS preempting the host submit thread; dedicating A725 CPU 14 recovers to `319.21 TF` median / `400.48 TF` peak (Arm 3b), and coarse `K=131072` (Arm 3c) removes host-feeder contention completely across all 20 cores.
+   - Full raw tables & JSON receipt: [`docs/evidence/apu_gb10_coexec_receipt.md`](docs/evidence/apu_gb10_coexec_receipt.md) · [`docs/evidence/apu_gb10_coexec_receipt.json`](docs/evidence/apu_gb10_coexec_receipt.json).
 
 ## License
 

@@ -8,3 +8,8 @@ d71fa41b626c2c1c2f7f307bcf2f81478fd8308c6df9b7af234fc2f6d7708504  ../../om/omega
 3a4d789ce9a8f5acc477265af9d05b2b510aea171a378b424827b54b237cb988  ../../extension/manifest.json
 7e817b5a997d15c7ef5d5417efde57262b5403ab187c302b0b45e3679ff0c274  uor_unplayable_games_receipt.json
 a646ec10c40109ecf3dd631b2fc4e28c4b9838f4a0be2086a8c86ffaf711f8cb  uor_unplayable_games_receipt.md
+9c684e9c61437266be688ca3e8e98057de9616da50d44b9737a98e3dabdfbb39  apu_gb10_coexec_receipt.json
+846e5fdf862f86f0847b759dd7e5538b5132187c1b80fd50a48e8b6a1f44a680  apu_gb10_coexec_receipt.md
+2b6f9072c732f615c5f86a233734616ed0401dfdeaf9ba82dd8013e7bf67bcba  ../../gpu/om_sha256_merkle.om
+bada75f5a2449364e826a2e44645a5b46c204acbee0d1978881d0688851af6de  ../../gpu/apu_gb10_coexec.py
+e902ad863afd664d7ef89f4ee738372cb81e04c0669e976b2aa97808044d9476  ../../gpu/run_spark_apu_coexec.sh

@@ -1,0 +1,3092 @@
+{
+  "schema": "omega-observer/apu-gb10-coexec/v2",
+  "game": "Game #3 \u2014 Simultaneous Full-APU Co-Execution (DGX Spark GB10 /dev/aien-gpu + 20 Grace Cores, Zero CUDA)",
+  "timestamp_utc": "2026-11-26T23:23:20Z",
+  "evidence_classes": [
+    "MEASURED_DGX_SPARK_GB10",
+    "MEASURED_DGX_SPARK_GRACE_A64"
+  ],
+  "environment": {
+    "hostname": "spark-b87b",
+    "kernel": "7.0.0-1019-nvidia",
+    "arch": "aarch64",
+    "dev_aien_gpu_present": true,
+    "dev_nvidia_nodes": [],
+    "nvidia_kernel_modules": [],
+    "aien_kernel_modules": [
+      "aien_gpu"
+    ],
+    "zero_nvidia_ko": true,
+    "zero_dev_nvidia": true,
+    "ollm_gb10": {
+      "path": "/home/drakestapleton/work/helix-nvfp4-live/build/ollm-gb10",
+      "sha256": "a7b99ea9cc617b4eecd53b95a678f79eed04887d6cad9c10dd343c51c0aa0629",
+      "size_bytes": 1748348,
+      "ldd": "not a dynamic executable",
+      "static_zero_cuda": true
+    },
+    "omega_uor_worker": {
+      "path": "/home/drakestapleton/omega-bench-spark/omega-observer/om/out/omega-uor-worker-linux-aarch64",
+      "sha256": "5091638bcbce6248ce62a828700a41b5db54b86b0f6a80be0fc09891e97085a6",
+      "size_bytes": 23184,
+      "ldd": "not a dynamic executable"
+    },
+    "om_sha256_merkle": {
+      "path": "/home/drakestapleton/omega-bench-spark/apu-uor/om_sha256_merkle",
+      "sha256": "d4a8c931216594e7f814e25eca0aecf35716ea7cd527b866c767b9380bff1397",
+      "size_bytes": 3548,
+      "ldd": "not a dynamic executable"
+    },
+    "pinned_omc_sha256": "85b84c6de85083e4d9d2368015c1ddcab3d863aada922be0e63d774dddf23134",
+    "meminfo": {
+      "MemTotal": "127598752 kB",
+      "MemFree": "18000888 kB",
+      "MemAvailable": "111761756 kB",
+      "Mapped": "1971284 kB"
+    },
+    "loadavg_start": [
+      9.353515625,
+      9.7353515625,
+      8.9306640625
+    ],
+    "spark_window_id": "20261126T232314Z-b68099",
+    "aiengb10_lock_held": "1"
+  },
+  "loadavg_end": [
+    28.224609375,
+    14.66162109375,
+    10.64453125
+  ],
+  "cd22_rust_reference_gate": {
+    "gate": "OMEGA_UOR_MATMUL_CD22",
+    "status": "PASS",
+    "forbid_unsafe": true,
+    "refusal_alive": true,
+    "self_test": [
+      134,
+      10,
+      64
+    ],
+    "uor_available_i8_kernels": 5,
+    "benchmarks": [
+      {
+        "op": "i8_exact",
+        "shape": "17x103x19",
+        "parity": "PASS",
+        "uor_rust_us": 11.86,
+        "omega_om_us": 26.5,
+        "uor_gmac_s": 2.8061,
+        "omega_gmac_s": 1.2556,
+        "ratio_om_over_uor": 2.235
+      },
+      {
+        "op": "i8_exact",
+        "shape": "64x128x64",
+        "parity": "PASS",
+        "uor_rust_us": 78.24,
+        "omega_om_us": 307.38,
+        "uor_gmac_s": 6.7009,
+        "omega_gmac_s": 1.7057,
+        "ratio_om_over_uor": 3.929
+      },
+      {
+        "op": "i8_exact",
+        "shape": "128x128x128",
+        "parity": "PASS",
+        "uor_rust_us": 255.67,
+        "omega_om_us": 1179.79,
+        "uor_gmac_s": 8.2027,
+        "omega_gmac_s": 1.7776,
+        "ratio_om_over_uor": 4.615
+      },
+      {
+        "op": "trop_i8",
+        "shape": "19x37x23",
+        "parity": "PASS",
+        "uor_rust_us": 10.59,
+        "omega_om_us": 28.67,
+        "uor_gmac_s": 1.5265,
+        "omega_gmac_s": 0.5639,
+        "ratio_om_over_uor": 2.707
+      },
+      {
+        "op": "trop_i8",
+        "shape": "64x64x64",
+        "parity": "PASS",
+        "uor_rust_us": 173.28,
+        "omega_om_us": 386.0,
+        "uor_gmac_s": 1.5128,
+        "omega_gmac_s": 0.6791,
+        "ratio_om_over_uor": 2.228
+      },
+      {
+        "op": "e8_tabulated",
+        "shape": "17x128x131",
+        "parity": "PASS",
+        "uor_rust_us": 61.49,
+        "omega_om_us": 66.77,
+        "uor_gmac_s": 4.6359,
+        "omega_gmac_s": 4.2693,
+        "ratio_om_over_uor": 1.086
+      },
+      {
+        "op": "e8_tabulated",
+        "shape": "1x1024x4096",
+        "parity": "PASS",
+        "uor_rust_us": 348.8,
+        "omega_om_us": 909.85,
+        "uor_gmac_s": 12.0249,
+        "omega_gmac_s": 4.6099,
+        "ratio_om_over_uor": 2.608
+      },
+      {
+        "op": "e8_tabulated",
+        "shape": "8x512x2048",
+        "parity": "PASS",
+        "uor_rust_us": 1819.59,
+        "omega_om_us": 732.62,
+        "uor_gmac_s": 4.6102,
+        "omega_gmac_s": 11.4502,
+        "ratio_om_over_uor": 0.403
+      },
+      {
+        "op": "e8_tabulated",
+        "shape": "16x512x1024",
+        "parity": "PASS",
+        "uor_rust_us": 1321.5,
+        "omega_om_us": 740.15,
+        "uor_gmac_s": 6.3478,
+        "omega_gmac_s": 11.3336,
+        "ratio_om_over_uor": 0.56
+      }
+    ]
+  },
+  "cpu_workload": {
+    "op": "OP_GEMM_E8_TABULATED",
+    "shape": "8x512x2048",
+    "m": 8,
+    "k": 512,
+    "n": 2048,
+    "macs_per_op": 8388608,
+    "output_bytes_per_op": 131072,
+    "golden_output_sha256_python": "25954c79eb63f7f5d475cf4a623ab10184320a739c411401c860dc8465e117f9",
+    "golden_output_sha256_om2": "25954c79eb63f7f5d475cf4a623ab10184320a739c411401c860dc8465e117f9",
+    "nist_abc_sha256_om2": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    "grace_topology": {
+      "a725_cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "x925_cpus": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  },
+  "gpu_workload": {
+    "command_canonical": "/home/drakestapleton/work/helix-nvfp4-live/build/ollm-gb10 nvfp4 4096 4096 8192 20",
+    "command_sustained_k8192": "/home/drakestapleton/work/helix-nvfp4-live/build/ollm-gb10 nvfp4 4096 4096 8192 3000",
+    "command_sustained_k131072": "/home/drakestapleton/work/helix-nvfp4-live/build/ollm-gb10 nvfp4 4096 4096 131072 187",
+    "kernel_description": "SM121 OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X in-register Tensor Core instruction-rate microbenchmark (slot 84, 500 TF hardware peak, 68 checked output/NaN-sentinel lanes) directly on sovereign /dev/aien-gpu",
+    "device": "/dev/aien-gpu"
+  },
+  "summary": {
+    "gpu_standalone_k8192_median_tflops": 452.05,
+    "gpu_standalone_k8192_median_tflops_exact": 452.0529,
+    "gpu_standalone_k131072_median_tflops": 474.75,
+    "gpu_standalone_k131072_median_tflops_exact": 474.7577,
+    "cpu_standalone_20core_median_gmac_s": 138.5838,
+    "cpu_standalone_10x_x925_median_gmac_s": 97.2419,
+    "cpu_standalone_10x_a725_median_gmac_s": 41.3419,
+    "coexec_3a_20of20_k8192_gpu_median_tflops": 238.74,
+    "coexec_3a_20of20_k8192_gpu_retention_pct": 52.81,
+    "coexec_3a_20of20_k8192_cpu_median_gmac_s": 132.3697,
+    "coexec_3a_20of20_k8192_cpu_retention_pct": 95.52,
+    "coexec_3b_19plus1_k8192_gpu_median_tflops": 319.21,
+    "coexec_3b_19plus1_k8192_gpu_retention_pct": 70.62,
+    "coexec_3b_19plus1_k8192_cpu_median_gmac_s": 129.2929,
+    "coexec_3b_19plus1_k8192_cpu_retention_vs_20c_pct": 93.3,
+    "coexec_3b_19plus1_k8192_x925_median_gmac_s": 93.4195,
+    "coexec_3b_19plus1_k8192_a725_9c_median_gmac_s": 35.8734,
+    "coexec_3c_20of20_k131072_gpu_median_tflops": 467.26,
+    "coexec_3c_20of20_k131072_gpu_retention_pct": 98.42,
+    "coexec_3c_20of20_k131072_cpu_median_gmac_s": 132.457,
+    "coexec_3c_20of20_k131072_cpu_retention_pct": 95.58,
+    "coexec_3c_20of20_k131072_x925_median_gmac_s": 93.1479,
+    "coexec_3c_20of20_k131072_a725_median_gmac_s": 39.0158,
+    "all_gpu_checks_pass": true,
+    "all_cpu_cd22_checks_pass": true,
+    "all_om2_sha256_merkle_checks_pass": true,
+    "verdict": "PASS"
+  },
+  "arm0_canonical_gpu_probe": {
+    "raw_line": "NVFP4 4096 4096 8192 20 12110211 45396 9079 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+    "m": 4096,
+    "n": 4096,
+    "k": 8192,
+    "iters": 20,
+    "wall_ns": 12110211,
+    "wall_ms": 12.11,
+    "tflops": 453.96,
+    "tflops_exact": 453.9606,
+    "pct_peak": 90.79,
+    "expected": 8192,
+    "got": 8192,
+    "checked": 68,
+    "bad": 0,
+    "kernel_kind": "INREG_OMMA_MICROBENCH",
+    "verdict": "PASS",
+    "proc_start_ns": 38737806590444,
+    "proc_end_ns": 38737981342856,
+    "proc_wall_ms": 174.752,
+    "pin_cpu": null
+  },
+  "arm1a_standalone_gpu_k8192_trials": [
+    {
+      "raw_line": "NVFP4 4096 4096 8192 3000 1824197458 45205 9041 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 8192,
+      "iters": 3000,
+      "wall_ns": 1824197458,
+      "wall_ms": 1824.197,
+      "tflops": 452.05,
+      "tflops_exact": 452.0529,
+      "pct_peak": 90.41,
+      "expected": 8192,
+      "got": 8192,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38737981384665,
+      "proc_end_ns": 38739965878254,
+      "proc_wall_ms": 1984.494,
+      "pin_cpu": null
+    },
+    {
+      "raw_line": "NVFP4 4096 4096 8192 3000 1826876677 45138 9027 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 8192,
+      "iters": 3000,
+      "wall_ns": 1826876677,
+      "wall_ms": 1826.877,
+      "tflops": 451.38,
+      "tflops_exact": 451.3899,
+      "pct_peak": 90.27,
+      "expected": 8192,
+      "got": 8192,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38739965927391,
+      "proc_end_ns": 38741938203320,
+      "proc_wall_ms": 1972.276,
+      "pin_cpu": null
+    },
+    {
+      "raw_line": "NVFP4 4096 4096 8192 3000 1821574331 45270 9054 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 8192,
+      "iters": 3000,
+      "wall_ns": 1821574331,
+      "wall_ms": 1821.574,
+      "tflops": 452.7,
+      "tflops_exact": 452.7039,
+      "pct_peak": 90.54,
+      "expected": 8192,
+      "got": 8192,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38741938244568,
+      "proc_end_ns": 38743907051385,
+      "proc_wall_ms": 1968.807,
+      "pin_cpu": null
+    }
+  ],
+  "arm1b_standalone_gpu_k131072_trials": [
+    {
+      "raw_line": "NVFP4 4096 4096 131072 187 1732325317 47475 9495 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 131072,
+      "iters": 187,
+      "wall_ns": 1732325317,
+      "wall_ms": 1732.325,
+      "tflops": 474.75,
+      "tflops_exact": 474.7577,
+      "pct_peak": 94.95,
+      "expected": 131072,
+      "got": 131072,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38743907109417,
+      "proc_end_ns": 38745805554502,
+      "proc_wall_ms": 1898.445,
+      "pin_cpu": null
+    },
+    {
+      "raw_line": "NVFP4 4096 4096 131072 187 1732233485 47478 9495 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 131072,
+      "iters": 187,
+      "wall_ns": 1732233485,
+      "wall_ms": 1732.233,
+      "tflops": 474.78,
+      "tflops_exact": 474.7828,
+      "pct_peak": 94.95,
+      "expected": 131072,
+      "got": 131072,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38745805599639,
+      "proc_end_ns": 38747710978526,
+      "proc_wall_ms": 1905.379,
+      "pin_cpu": null
+    },
+    {
+      "raw_line": "NVFP4 4096 4096 131072 187 1733205839 47451 9490 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+      "m": 4096,
+      "n": 4096,
+      "k": 131072,
+      "iters": 187,
+      "wall_ns": 1733205839,
+      "wall_ms": 1733.206,
+      "tflops": 474.51,
+      "tflops_exact": 474.5165,
+      "pct_peak": 94.9,
+      "expected": 131072,
+      "got": 131072,
+      "checked": 68,
+      "bad": 0,
+      "kernel_kind": "INREG_OMMA_MICROBENCH",
+      "verdict": "PASS",
+      "proc_start_ns": 38747711042718,
+      "proc_end_ns": 38749624238312,
+      "proc_wall_ms": 1913.196,
+      "pin_cpu": null
+    }
+  ],
+  "arm2_standalone_cpu_20core_trials": [
+    {
+      "window_s": 2.0001,
+      "active_cores": 20,
+      "total_ops_in_window": 32109,
+      "x925_ops_in_window": 22418,
+      "a725_ops_in_window": 9691,
+      "total_macs_in_window": 269349814272,
+      "total_gmac_s": 134.6703,
+      "x925_gmac_s": 94.0247,
+      "a725_gmac_s": 40.6456,
+      "sha256_hashed_mb_s": 2104.22,
+      "total_mismatches": 0,
+      "cd22_parity": "PASS",
+      "merkle_root_sha256": "d268b5e0f3379c9cd6a30f71c762e989f1fda58fcebb43001ea480ea181300e4",
+      "merkle_verified_om2_sha256": true,
+      "per_core": [
+        {
+          "cpu_id": 0,
+          "cluster": "A725",
+          "ops_in_window": 956,
+          "total_ops": 1067,
+          "gmac_s": 4.0096,
+          "mismatches": 0,
+          "leaf_sha256": "f3c772b826d147fc7aa6f20ad1e9204f3f0f90c239ab9bf5bfa97b877dede67c"
+        },
+        {
+          "cpu_id": 1,
+          "cluster": "A725",
+          "ops_in_window": 1028,
+          "total_ops": 1185,
+          "gmac_s": 4.3116,
+          "mismatches": 0,
+          "leaf_sha256": "c879217c5c7a8ea92552518e069371abad278f384432875baab5c4fbdc53925a"
+        },
+        {
+          "cpu_id": 2,
+          "cluster": "A725",
+          "ops_in_window": 1039,
+          "total_ops": 1199,
+          "gmac_s": 4.3577,
+          "mismatches": 0,
+          "leaf_sha256": "f335f460356a878dda535c4adf41064f5c96a93ffc6104b15b8dee843c075358"
+        },
+        {
+          "cpu_id": 3,
+          "cluster": "A725",
+          "ops_in_window": 928,
+          "total_ops": 1065,
+          "gmac_s": 3.8922,
+          "mismatches": 0,
+          "leaf_sha256": "dea781d8a4d57fc1d9a9d94a3fc5967741e219e8c197590b8e984dde529a9048"
+        },
+        {
+          "cpu_id": 4,
+          "cluster": "A725",
+          "ops_in_window": 894,
+          "total_ops": 1028,
+          "gmac_s": 3.7496,
+          "mismatches": 0,
+          "leaf_sha256": "f91f70772fe7534146d1130efe6af92a6746ee8f6d1241cb2bc0b4cadae84f01"
+        },
+        {
+          "cpu_id": 5,
+          "cluster": "X925",
+          "ops_in_window": 2542,
+          "total_ops": 2917,
+          "gmac_s": 10.6616,
+          "mismatches": 0,
+          "leaf_sha256": "79cce7a2a282a5ff882ad0b034433ea83f3553e7bca40b21e123cdb8e2b398e5"
+        },
+        {
+          "cpu_id": 6,
+          "cluster": "X925",
+          "ops_in_window": 2380,
+          "total_ops": 2745,
+          "gmac_s": 9.9821,
+          "mismatches": 0,
+          "leaf_sha256": "b7e8add44080a205e6d5dfa56c309a5e97cdb2e61cadd30005e427b8bc2b12a4"
+        },
+        {
+          "cpu_id": 7,
+          "cluster": "X925",
+          "ops_in_window": 1424,
+          "total_ops": 1670,
+          "gmac_s": 5.9725,
+          "mismatches": 0,
+          "leaf_sha256": "b8c01ca4e91c10e143c767c68abc8e6d6bf0de6fd83d2d4cd1ca5e6ce34eab2e"
+        },
+        {
+          "cpu_id": 8,
+          "cluster": "X925",
+          "ops_in_window": 2490,
+          "total_ops": 2798,
+          "gmac_s": 10.4435,
+          "mismatches": 0,
+          "leaf_sha256": "3bef61a93e87824e12818ec76b04605414e16698efbdf1c499348bd10e9e8954"
+        },
+        {
+          "cpu_id": 9,
+          "cluster": "X925",
+          "ops_in_window": 2516,
+          "total_ops": 2898,
+          "gmac_s": 10.5525,
+          "mismatches": 0,
+          "leaf_sha256": "e4df467f2f1b4b0e5673fa4a271bf599b1abe14624cda0e18c021a5ea70e2125"
+        },
+        {
+          "cpu_id": 10,
+          "cluster": "A725",
+          "ops_in_window": 1034,
+          "total_ops": 1196,
+          "gmac_s": 4.3368,
+          "mismatches": 0,
+          "leaf_sha256": "0336a0cfe6957c09b2e3ad59d04191cce06da0b508031fa67c17d99a2bf26145"
+        },
+        {
+          "cpu_id": 11,
+          "cluster": "A725",
+          "ops_in_window": 1071,
+          "total_ops": 1233,
+          "gmac_s": 4.4919,
+          "mismatches": 0,
+          "leaf_sha256": "6c35a0e8193f407b55a664f0852ab27d185a9d29cc54674762f0e3c16aaf5cd4"
+        },
+        {
+          "cpu_id": 12,
+          "cluster": "A725",
+          "ops_in_window": 935,
+          "total_ops": 1093,
+          "gmac_s": 3.9215,
+          "mismatches": 0,
+          "leaf_sha256": "b4a68d0e660b3dbabd1730746e0daef1bda47af2f72451054c9cf3f7968fafa2"
+        },
+        {
+          "cpu_id": 13,
+          "cluster": "A725",
+          "ops_in_window": 1027,
+          "total_ops": 1186,
+          "gmac_s": 4.3074,
+          "mismatches": 0,
+          "leaf_sha256": "7c80668677160fd53cb7223d31de392712d0b71d8aafaef88bd7e8839030709d"
+        },
+        {
+          "cpu_id": 14,
+          "cluster": "A725",
+          "ops_in_window": 779,
+          "total_ops": 938,
+          "gmac_s": 3.2673,
+          "mismatches": 0,
+          "leaf_sha256": "d9f0aeffafcdcc4947b973d2780293e9977e0845b796c71a58b24ae8a5ac77e1"
+        },
+        {
+          "cpu_id": 15,
+          "cluster": "X925",
+          "ops_in_window": 2555,
+          "total_ops": 2936,
+          "gmac_s": 10.7161,
+          "mismatches": 0,
+          "leaf_sha256": "65f67ace2509247836ec83a40648bae20fc6cccf9ef96436466e9b0f3f0765e8"
+        },
+        {
+          "cpu_id": 16,
+          "cluster": "X925",
+          "ops_in_window": 2317,
+          "total_ops": 2655,
+          "gmac_s": 9.7179,
+          "mismatches": 0,
+          "leaf_sha256": "b33421f6370a039d2c20884180e25c9a3cd27e8a347603f841d99f82add7182d"
+        },
+        {
+          "cpu_id": 17,
+          "cluster": "X925",
+          "ops_in_window": 2157,
+          "total_ops": 2413,
+          "gmac_s": 9.0468,
+          "mismatches": 0,
+          "leaf_sha256": "12844b85781fab68807818a5b71dfc1ccc4b2c94525539b648bbbcf4ec47fc4d"
+        },
+        {
+          "cpu_id": 18,
+          "cluster": "X925",
+          "ops_in_window": 1794,
+          "total_ops": 2167,
+          "gmac_s": 7.5243,
+          "mismatches": 0,
+          "leaf_sha256": "cb1e86b3ae6bb3d6dcf8d06f6dc8a2e9cf81aeeacf8a84d432f34083b7c32425"
+        },
+        {
+          "cpu_id": 19,
+          "cluster": "X925",
+          "ops_in_window": 2243,
+          "total_ops": 2621,
+          "gmac_s": 9.4075,
+          "mismatches": 0,
+          "leaf_sha256": "bc1fe05d367748436e8c26c759e28540b769761b4cffac1f1140c1508f04bdd8"
+        }
+      ],
+      "pool_wall_ms": 2300.993
+    },
+    {
+      "window_s": 2.0001,
+      "active_cores": 20,
+      "total_ops_in_window": 33042,
+      "x925_ops_in_window": 23185,
+      "a725_ops_in_window": 9857,
+      "total_macs_in_window": 277176385536,
+      "total_gmac_s": 138.5838,
+      "x925_gmac_s": 97.2419,
+      "a725_gmac_s": 41.3419,
+      "sha256_hashed_mb_s": 2165.37,
+      "total_mismatches": 0,
+      "cd22_parity": "PASS",
+      "merkle_root_sha256": "8d330a195212258d3536884d1b0400ad0ce27523e8107ee15b15dadaebd39822",
+      "merkle_verified_om2_sha256": true,
+      "per_core": [
+        {
+          "cpu_id": 0,
+          "cluster": "A725",
+          "ops_in_window": 941,
+          "total_ops": 1055,
+          "gmac_s": 3.9467,
+          "mismatches": 0,
+          "leaf_sha256": "b4769a2f8233049a7146c65fb3c204e0f058f8a6bdd1a545337fcc72bc3dc2f8"
+        },
+        {
+          "cpu_id": 1,
+          "cluster": "A725",
+          "ops_in_window": 1060,
+          "total_ops": 1219,
+          "gmac_s": 4.4458,
+          "mismatches": 0,
+          "leaf_sha256": "4391a63dd1c21fff456e681903f9b9575aa47dee963fc76ec9e30ffd5bb217c6"
+        },
+        {
+          "cpu_id": 2,
+          "cluster": "A725",
+          "ops_in_window": 940,
+          "total_ops": 1093,
+          "gmac_s": 3.9425,
+          "mismatches": 0,
+          "leaf_sha256": "b142b7e985922df2504014c8481a3fee5642fb5197197eb7ebcfb9d1e0381148"
+        },
+        {
+          "cpu_id": 3,
+          "cluster": "A725",
+          "ops_in_window": 1001,
+          "total_ops": 1162,
+          "gmac_s": 4.1984,
+          "mismatches": 0,
+          "leaf_sha256": "1d813abedf738be6f3636fba2ccb51366808548a4f02a95428dd9b712b493123"
+        },
+        {
+          "cpu_id": 4,
+          "cluster": "A725",
+          "ops_in_window": 936,
+          "total_ops": 1091,
+          "gmac_s": 3.9257,
+          "mismatches": 0,
+          "leaf_sha256": "496fbf8a6075648958e995f83ab8d4fdeef54d736ab3cd88ace0682c2495bf00"
+        },
+        {
+          "cpu_id": 5,
+          "cluster": "X925",
+          "ops_in_window": 2529,
+          "total_ops": 2913,
+          "gmac_s": 10.6071,
+          "mismatches": 0,
+          "leaf_sha256": "b64415a070912c331565067c79f4a0945a2c82847c856728d1c08c8d28c73733"
+        },
+        {
+          "cpu_id": 6,
+          "cluster": "X925",
+          "ops_in_window": 2561,
+          "total_ops": 2944,
+          "gmac_s": 10.7413,
+          "mismatches": 0,
+          "leaf_sha256": "cf0651dfc3388b067568bf76a92eae2b65c5c108ae349a2acc2e85d6d4f17c4b"
+        },
+        {
+          "cpu_id": 7,
+          "cluster": "X925",
+          "ops_in_window": 1531,
+          "total_ops": 1833,
+          "gmac_s": 6.4213,
+          "mismatches": 0,
+          "leaf_sha256": "b0d81de7fc4837c2bcbe7de1c50022e75bc7b9bef45fb9bf7e699798e0f721cc"
+        },
+        {
+          "cpu_id": 8,
+          "cluster": "X925",
+          "ops_in_window": 1636,
+          "total_ops": 1858,
+          "gmac_s": 6.8617,
+          "mismatches": 0,
+          "leaf_sha256": "4ab2fe6e8abac5dee19e8d2aaa6de83b52b9b4e0cb955d5f6c3fc30ab0878d68"
+        },
+        {
+          "cpu_id": 9,
+          "cluster": "X925",
+          "ops_in_window": 2406,
+          "total_ops": 2757,
+          "gmac_s": 10.0912,
+          "mismatches": 0,
+          "leaf_sha256": "162fc1f602eaf15b50476e0b377a91e04ee8042cbabc1e5f23fc05fca607a7a5"
+        },
+        {
+          "cpu_id": 10,
+          "cluster": "A725",
+          "ops_in_window": 919,
+          "total_ops": 1030,
+          "gmac_s": 3.8544,
+          "mismatches": 0,
+          "leaf_sha256": "eb0fd7ba2b800ee2fd262bc68970243dd3d715d019f6f98538c4878c293f1511"
+        },
+        {
+          "cpu_id": 11,
+          "cluster": "A725",
+          "ops_in_window": 1072,
+          "total_ops": 1209,
+          "gmac_s": 4.4962,
+          "mismatches": 0,
+          "leaf_sha256": "44f679a191315b2345b3da033504e073d8a8d59cb2fb83a8caaed1a35ae18231"
+        },
+        {
+          "cpu_id": 12,
+          "cluster": "A725",
+          "ops_in_window": 902,
+          "total_ops": 1049,
+          "gmac_s": 3.7831,
+          "mismatches": 0,
+          "leaf_sha256": "8c12cbf9c5d3a7297e2d6c3129b6ccf121283562bbbad0006505bc2a8190998d"
+        },
+        {
+          "cpu_id": 13,
+          "cluster": "A725",
+          "ops_in_window": 1015,
+          "total_ops": 1160,
+          "gmac_s": 4.2571,
+          "mismatches": 0,
+          "leaf_sha256": "291089cb510de56b5bba2c557c7e18d7130a194b58bc2005da075b505a642c36"
+        },
+        {
+          "cpu_id": 14,
+          "cluster": "A725",
+          "ops_in_window": 1071,
+          "total_ops": 1230,
+          "gmac_s": 4.492,
+          "mismatches": 0,
+          "leaf_sha256": "98cb32dcc27832422918a7f22e6014d57158604ae58fb277b067667a6dbfb09b"
+        },
+        {
+          "cpu_id": 15,
+          "cluster": "X925",
+          "ops_in_window": 2568,
+          "total_ops": 2950,
+          "gmac_s": 10.7706,
+          "mismatches": 0,
+          "leaf_sha256": "70b51cf4964bebf2421395b9cc8e13010a61fffd67d34b34c8695f8bd852a3fd"
+        },
+        {
+          "cpu_id": 16,
+          "cluster": "X925",
+          "ops_in_window": 2416,
+          "total_ops": 2801,
+          "gmac_s": 10.1331,
+          "mismatches": 0,
+          "leaf_sha256": "6e80b511893db848d01f87dab18d90685c9f3ec271bf6e7e2627c4069a59f365"
+        },
+        {
+          "cpu_id": 17,
+          "cluster": "X925",
+          "ops_in_window": 2463,
+          "total_ops": 2847,
+          "gmac_s": 10.3302,
+          "mismatches": 0,
+          "leaf_sha256": "5c7805f903f363aea42d207b897ffee53916e8902c108a4ba6f11cfb06b4f69c"
+        },
+        {
+          "cpu_id": 18,
+          "cluster": "X925",
+          "ops_in_window": 2540,
+          "total_ops": 2921,
+          "gmac_s": 10.6532,
+          "mismatches": 0,
+          "leaf_sha256": "23cf3b14e7437fab0f276f7f66a49a7e03e6307ad0904f681bc922a6a8c063df"
+        },
+        {
+          "cpu_id": 19,
+          "cluster": "X925",
+          "ops_in_window": 2535,
+          "total_ops": 2887,
+          "gmac_s": 10.6322,
+          "mismatches": 0,
+          "leaf_sha256": "799d2854968a128679b2d1d23b872a0e5fa891bd09c13732546cdcc061286242"
+        }
+      ],
+      "pool_wall_ms": 2300.667
+    },
+    {
+      "window_s": 2.0001,
+      "active_cores": 20,
+      "total_ops_in_window": 33178,
+      "x925_ops_in_window": 23283,
+      "a725_ops_in_window": 9895,
+      "total_macs_in_window": 278317236224,
+      "total_gmac_s": 139.1535,
+      "x925_gmac_s": 97.6524,
+      "a725_gmac_s": 41.5011,
+      "sha256_hashed_mb_s": 2174.27,
+      "total_mismatches": 0,
+      "cd22_parity": "PASS",
+      "merkle_root_sha256": "fd48f6293eadcffe331a19566aca6cb7f0f2b14144e00d2ca84669d83325439d",
+      "merkle_verified_om2_sha256": true,
+      "per_core": [
+        {
+          "cpu_id": 0,
+          "cluster": "A725",
+          "ops_in_window": 1064,
+          "total_ops": 1220,
+          "gmac_s": 4.4626,
+          "mismatches": 0,
+          "leaf_sha256": "5a132cfb4eec526eead6ad5c2c71a1f98ec5192db1961f40b966d588922661f7"
+        },
+        {
+          "cpu_id": 1,
+          "cluster": "A725",
+          "ops_in_window": 1027,
+          "total_ops": 1180,
+          "gmac_s": 4.3074,
+          "mismatches": 0,
+          "leaf_sha256": "e598b24f2abdfd9615caf95de0ca4ffb343ced6d44795ef936dd729306618e60"
+        },
+        {
+          "cpu_id": 2,
+          "cluster": "A725",
+          "ops_in_window": 1050,
+          "total_ops": 1205,
+          "gmac_s": 4.4039,
+          "mismatches": 0,
+          "leaf_sha256": "9c1b1f931992242865e02c5bb89aa2ee8e2fb75c5daa7c812cdb72b6468ae2bf"
+        },
+        {
+          "cpu_id": 3,
+          "cluster": "A725",
+          "ops_in_window": 869,
+          "total_ops": 948,
+          "gmac_s": 3.6447,
+          "mismatches": 0,
+          "leaf_sha256": "6e412e056955e585305db42925bea6abc8b4478fc74a7c56712ca79c35c4ddef"
+        },
+        {
+          "cpu_id": 4,
+          "cluster": "A725",
+          "ops_in_window": 1055,
+          "total_ops": 1210,
+          "gmac_s": 4.4248,
+          "mismatches": 0,
+          "leaf_sha256": "7247b7d3263bca6cd79d7cd1038c743a18141bff9a88b9e25b2deea5366e78f6"
+        },
+        {
+          "cpu_id": 5,
+          "cluster": "X925",
+          "ops_in_window": 2508,
+          "total_ops": 2876,
+          "gmac_s": 10.5189,
+          "mismatches": 0,
+          "leaf_sha256": "e34d58999c7bba43ce141112704bcf89deaa1005368225511bd18c061f9a3c17"
+        },
+        {
+          "cpu_id": 6,
+          "cluster": "X925",
+          "ops_in_window": 2341,
+          "total_ops": 2715,
+          "gmac_s": 9.8185,
+          "mismatches": 0,
+          "leaf_sha256": "d048755496a5d364f62bedd9435b19b4f45bbb067a8107b767ddc06f6f84b3a4"
+        },
+        {
+          "cpu_id": 7,
+          "cluster": "X925",
+          "ops_in_window": 2243,
+          "total_ops": 2625,
+          "gmac_s": 9.4075,
+          "mismatches": 0,
+          "leaf_sha256": "3394df54eeb3a3aae0815d8bf7de64652c48bef90272eee3563e33b15a11398a"
+        },
+        {
+          "cpu_id": 8,
+          "cluster": "X925",
+          "ops_in_window": 2561,
+          "total_ops": 2942,
+          "gmac_s": 10.7412,
+          "mismatches": 0,
+          "leaf_sha256": "069145045ab51954eaed1dfd38821a64948dd0cbf9ae08175576622e68815d14"
+        },
+        {
+          "cpu_id": 9,
+          "cluster": "X925",
+          "ops_in_window": 2539,
+          "total_ops": 2920,
+          "gmac_s": 10.6489,
+          "mismatches": 0,
+          "leaf_sha256": "17b31fc208ad15771385b5984d49ba53cbfc9aeede0ce2604359964fa7b0e140"
+        },
+        {
+          "cpu_id": 10,
+          "cluster": "A725",
+          "ops_in_window": 934,
+          "total_ops": 1077,
+          "gmac_s": 3.9173,
+          "mismatches": 0,
+          "leaf_sha256": "db0d3109337f4a102ad14bd846a33973d542dd240d8ccdbe1d6403e337b8ff08"
+        },
+        {
+          "cpu_id": 11,
+          "cluster": "A725",
+          "ops_in_window": 945,
+          "total_ops": 1105,
+          "gmac_s": 3.9635,
+          "mismatches": 0,
+          "leaf_sha256": "f73a8293609af4c9b72720a8a067505a9e9df6e42b0e6ef62da1815e40c6ed56"
+        },
+        {
+          "cpu_id": 12,
+          "cluster": "A725",
+          "ops_in_window": 837,
+          "total_ops": 970,
+          "gmac_s": 3.5105,
+          "mismatches": 0,
+          "leaf_sha256": "bbbce69163c96fa73d2fe90cb93ddb1b883c0f7c9d3da07e0d0a0497a67cadd6"
+        },
+        {
+          "cpu_id": 13,
+          "cluster": "A725",
+          "ops_in_window": 1048,
+          "total_ops": 1201,
+          "gmac_s": 4.3955,
+          "mismatches": 0,
+          "leaf_sha256": "f97302c435254cf68eab1d250bb68697d3d72728f052eb865208eb2d58b14d2c"
+        },
+        {
+          "cpu_id": 14,
+          "cluster": "A725",
+          "ops_in_window": 1066,
+          "total_ops": 1216,
+          "gmac_s": 4.471,
+          "mismatches": 0,
+          "leaf_sha256": "061d0c1257a9e139753b01ce14dd0a55f5189b4679cb2651508784ead984bef5"
+        },
+        {
+          "cpu_id": 15,
+          "cluster": "X925",
+          "ops_in_window": 2415,
+          "total_ops": 2670,
+          "gmac_s": 10.1289,
+          "mismatches": 0,
+          "leaf_sha256": "e055760161fc029ea57b94127955fe9132394026d00c443e3bef1bbb8a97a68a"
+        },
+        {
+          "cpu_id": 16,
+          "cluster": "X925",
+          "ops_in_window": 1386,
+          "total_ops": 1587,
+          "gmac_s": 5.8131,
+          "mismatches": 0,
+          "leaf_sha256": "2fd005e7452a3439d8d99427262fdf2d7eef9dcca146b2b353a15149e6f4f4a3"
+        },
+        {
+          "cpu_id": 17,
+          "cluster": "X925",
+          "ops_in_window": 2516,
+          "total_ops": 2836,
+          "gmac_s": 10.5525,
+          "mismatches": 0,
+          "leaf_sha256": "f3664c0a9c7c4cc606f16986826e5bea95141126579ed02a3809f18abf0e1a9c"
+        },
+        {
+          "cpu_id": 18,
+          "cluster": "X925",
+          "ops_in_window": 2408,
+          "total_ops": 2753,
+          "gmac_s": 10.0995,
+          "mismatches": 0,
+          "leaf_sha256": "69710761f121d0b1cb1dbc29251a8ecd44f1c390fdf1c1dc96fccd5f5076507b"
+        },
+        {
+          "cpu_id": 19,
+          "cluster": "X925",
+          "ops_in_window": 2366,
+          "total_ops": 2738,
+          "gmac_s": 9.9234,
+          "mismatches": 0,
+          "leaf_sha256": "48492d8e9c57b848dde32f92e3c362cd1c50c74020d01d73d738c8673e2438e5"
+        }
+      ],
+      "pool_wall_ms": 2304.34
+    }
+  ],
+  "arm3a_coexec_20of20_k8192_trials": [
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 3454005440 23874 4774 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 3454005440,
+        "wall_ms": 3454.005,
+        "tflops": 238.74,
+        "tflops_exact": 238.7471,
+        "pct_peak": 47.74,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38759790021636,
+        "proc_end_ns": 38763493694956,
+        "proc_wall_ms": 3703.673,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 3.4037,
+        "active_cores": 20,
+        "total_ops_in_window": 54042,
+        "x925_ops_in_window": 37990,
+        "a725_ops_in_window": 16052,
+        "total_macs_in_window": 453337153536,
+        "total_gmac_s": 133.1906,
+        "x925_gmac_s": 93.6292,
+        "a725_gmac_s": 39.5614,
+        "sha256_hashed_mb_s": 2081.1,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "89501e0687315e61a02c69e80280c3a38e3ecf3c21684f95d7ed7ba1a726a25a",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1543,
+            "total_ops": 1967,
+            "gmac_s": 3.8028,
+            "mismatches": 0,
+            "leaf_sha256": "4af0b20b8e6698ce7ae0bdad3d5cdeb97bafd87f6dee30dbb578ab9a0c2ac6ed"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 1743,
+            "total_ops": 2122,
+            "gmac_s": 4.2958,
+            "mismatches": 0,
+            "leaf_sha256": "9470f703a3892f0f82c0288353a8242fe3d670a4615fe5bcda8fc9779e126ff5"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 1755,
+            "total_ops": 2140,
+            "gmac_s": 4.3253,
+            "mismatches": 0,
+            "leaf_sha256": "dc2ead78ca3805da627ddb2a7803eb9b183b93f6ac3f3554c53b20b7e6e4669c"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 1349,
+            "total_ops": 1767,
+            "gmac_s": 3.3247,
+            "mismatches": 0,
+            "leaf_sha256": "5e9dcfa52f2266577e6c93d93e680917868f6fd32a929d4e751d9aee065bf30e"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 1410,
+            "total_ops": 1582,
+            "gmac_s": 3.4751,
+            "mismatches": 0,
+            "leaf_sha256": "86ad9134f1e3f71d2ec953030cc6aecced0abadc8f230cac70e053e537660937"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 4164,
+            "total_ops": 5146,
+            "gmac_s": 10.2625,
+            "mismatches": 0,
+            "leaf_sha256": "943c028053c0499371b59971727988bc2a6fb48641b707e7fcc826ac9a168d4a"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 3297,
+            "total_ops": 4104,
+            "gmac_s": 8.1257,
+            "mismatches": 0,
+            "leaf_sha256": "183b536a9441dbc8fc66fd615772498208db58e53ac02896eb38540bb67e89bf"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 3642,
+            "total_ops": 4435,
+            "gmac_s": 8.976,
+            "mismatches": 0,
+            "leaf_sha256": "a3d9b0a0a86a012082f7b4fe12c981a9b0919a959bb6843f1632990dcdaf33fd"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 4137,
+            "total_ops": 5103,
+            "gmac_s": 10.1959,
+            "mismatches": 0,
+            "leaf_sha256": "d2fde091ad43e0d65faa974644116edc946e40df88be4bc517354cc938fd5b02"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 3734,
+            "total_ops": 4745,
+            "gmac_s": 9.2027,
+            "mismatches": 0,
+            "leaf_sha256": "21cf2ea9b4ff641660c5fddb6ca74be6c382aaecce2cbdf72814ca52d0a6728e"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 1815,
+            "total_ops": 2242,
+            "gmac_s": 4.4732,
+            "mismatches": 0,
+            "leaf_sha256": "fff4791fd92f6f4f3a991a87ebd7a65224099ceab7e6fcf1e035e6f8a3efc572"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 1511,
+            "total_ops": 1920,
+            "gmac_s": 3.724,
+            "mismatches": 0,
+            "leaf_sha256": "01cad2ee29d95e1449c317ab4f4f78a0285975810343e3d0e356a067cabcb083"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 1555,
+            "total_ops": 1977,
+            "gmac_s": 3.8324,
+            "mismatches": 0,
+            "leaf_sha256": "dd5485d719d50edaf57cbad755e2643359bb869b83ec35048dfc049cec57f607"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1653,
+            "total_ops": 2067,
+            "gmac_s": 4.0739,
+            "mismatches": 0,
+            "leaf_sha256": "f337ff2a3390a12207431c8df078ce552606e0c254737d16a38a7cd9c6ff1416"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 1718,
+            "total_ops": 2125,
+            "gmac_s": 4.2341,
+            "mismatches": 0,
+            "leaf_sha256": "a7e5d7b17953ed659fbc6a9477201dbc73f819effa944488bb5682e3b1c24aa0"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 4304,
+            "total_ops": 5304,
+            "gmac_s": 10.6075,
+            "mismatches": 0,
+            "leaf_sha256": "73f10e4ae6ce66bd10edce533806a3fe221a36eca925510ca3228f914f45ea09"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 4293,
+            "total_ops": 5040,
+            "gmac_s": 10.5804,
+            "mismatches": 0,
+            "leaf_sha256": "b7fd8bc50af8ea2dbb8676985c286847b270f30ae67e1676d06544bd84ff58b7"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 2625,
+            "total_ops": 3449,
+            "gmac_s": 6.4695,
+            "mismatches": 0,
+            "leaf_sha256": "825b8ee0116aeaa1688aa7a40b6995911efe8e32fe49365e0f081cd6de027c9e"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 3960,
+            "total_ops": 4735,
+            "gmac_s": 9.7597,
+            "mismatches": 0,
+            "leaf_sha256": "9b93ef9a4ce474aa381c12751e2cf79e6e5cb278655cda0ae4482c2af555c5fb"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 3834,
+            "total_ops": 4861,
+            "gmac_s": 9.4492,
+            "mismatches": 0,
+            "leaf_sha256": "8a6220b058569c946199652d7eb4262d2b35fdbb263104bed96b42e05ccdd8ae"
+          }
+        ],
+        "pool_wall_ms": 4206.467,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38759537349630,
+          "gpu_proc_start_ns": 38759790021636,
+          "overlap_window_start_ns": 38759990021636,
+          "overlap_window_end_ns": 38763393694956,
+          "gpu_proc_end_ns": 38763493694956,
+          "cpu_pool_end_ns": 38763743816920,
+          "cpu_started_before_gpu_ms": 252.67,
+          "cpu_ended_after_gpu_ms": 250.12,
+          "strict_interior_overlap_ms": 3403.67,
+          "gpu_internal_kernel_ms": 3454.005
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 3020603553 27300 5460 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 3020603553,
+        "wall_ms": 3020.604,
+        "tflops": 273.0,
+        "tflops_exact": 273.003,
+        "pct_peak": 54.6,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38764742021840,
+        "proc_end_ns": 38768004839777,
+        "proc_wall_ms": 3262.818,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 2.9628,
+        "active_cores": 20,
+        "total_ops_in_window": 46420,
+        "x925_ops_in_window": 33257,
+        "a725_ops_in_window": 13163,
+        "total_macs_in_window": 389399183360,
+        "total_gmac_s": 131.4287,
+        "x925_gmac_s": 94.1603,
+        "a725_gmac_s": 37.2683,
+        "sha256_hashed_mb_s": 2053.57,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "919ff44545881051cadc19e5cee901365428110cd5e88e4f51f0e29bbb991cce",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1482,
+            "total_ops": 1746,
+            "gmac_s": 4.196,
+            "mismatches": 0,
+            "leaf_sha256": "acf6676e7318310866c6a145bb0141a7948de1a69a3e44488f62ee8a0d3d9510"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 1077,
+            "total_ops": 1350,
+            "gmac_s": 3.0493,
+            "mismatches": 0,
+            "leaf_sha256": "1dd2794608887785aeeed42ca7aadaac98ff8478274f97c06dfdd28409953c6c"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 994,
+            "total_ops": 1269,
+            "gmac_s": 2.8143,
+            "mismatches": 0,
+            "leaf_sha256": "7175aa6ac13bad9b3d381a69136f3e763b261f2a8b9615c677cc06c3d84ba41d"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 1549,
+            "total_ops": 1964,
+            "gmac_s": 4.3857,
+            "mismatches": 0,
+            "leaf_sha256": "2fa6d4b15050368428743e4ec30646e2a8ffa11139d30c23f88337dfaf79b2cd"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 1548,
+            "total_ops": 1966,
+            "gmac_s": 4.3828,
+            "mismatches": 0,
+            "leaf_sha256": "75f92ed19f8b8d5c047f6b528b1392846e40bba2fc0adb2e954e9ee8ecd0bd84"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 3216,
+            "total_ops": 4082,
+            "gmac_s": 9.1054,
+            "mismatches": 0,
+            "leaf_sha256": "0467b1aaef09bfff37eead568c0ea46cbcab78a2f7c6bad261b9c89da36a1133"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 3624,
+            "total_ops": 4397,
+            "gmac_s": 10.2606,
+            "mismatches": 0,
+            "leaf_sha256": "4ab1b25680391aeaf6065733dd1ca80051f5d9e96d90f423d4f707f18ecfe621"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 3543,
+            "total_ops": 4551,
+            "gmac_s": 10.0313,
+            "mismatches": 0,
+            "leaf_sha256": "659ee2b303be8c03c4bd1eab51e864517d316aa21ba32663c0016d9bc782dc9c"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 3371,
+            "total_ops": 4290,
+            "gmac_s": 9.5443,
+            "mismatches": 0,
+            "leaf_sha256": "e52308c82c7caf6b925477d0402231c7a2ef92c7b6b3bdd35ab8bd5ea8d36789"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 3569,
+            "total_ops": 4496,
+            "gmac_s": 10.1049,
+            "mismatches": 0,
+            "leaf_sha256": "18851fcf5f3424a07369bed590bc52d56962e4d512974058ac01d0d4be74b572"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 1140,
+            "total_ops": 1502,
+            "gmac_s": 3.2277,
+            "mismatches": 0,
+            "leaf_sha256": "a71095a28a70f8acd1726f93e050de32ef428a3cc67ce6afb60a36d440f71fe3"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 1252,
+            "total_ops": 1602,
+            "gmac_s": 3.5448,
+            "mismatches": 0,
+            "leaf_sha256": "de4e6a4f221116552aad81160aae855838c177623252f553fe7e5939664b9368"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 1030,
+            "total_ops": 1453,
+            "gmac_s": 2.9162,
+            "mismatches": 0,
+            "leaf_sha256": "f562a2569a7bb3a63036315721f7af28ab74921c4c0f140ad619a936b57723a3"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1516,
+            "total_ops": 1942,
+            "gmac_s": 4.2922,
+            "mismatches": 0,
+            "leaf_sha256": "d60f34f3d176d459532a720d3a9dff68ecb715f11bf4cf73a85bc7bef0aaab7f"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 1575,
+            "total_ops": 1999,
+            "gmac_s": 4.4593,
+            "mismatches": 0,
+            "leaf_sha256": "fd41392783fb7efa0a13c025f0e099f0ef61a383b37ec7f1599eb045c8330ce3"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 3495,
+            "total_ops": 4526,
+            "gmac_s": 9.8954,
+            "mismatches": 0,
+            "leaf_sha256": "8627f80f5bf112d0dddfa5b01fffbf135d5a34c802f94b148ffe3a6629e5b2c0"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 3317,
+            "total_ops": 4310,
+            "gmac_s": 9.3914,
+            "mismatches": 0,
+            "leaf_sha256": "ed65155ff73470b127b3cfdd22140e68f5e6a50a188ab2c5ff388dbfb9d4459c"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 3198,
+            "total_ops": 4162,
+            "gmac_s": 9.0545,
+            "mismatches": 0,
+            "leaf_sha256": "2e9e84d9943d4812331d5d356cbcc12a2af453602d5c674dba7505463b0f2741"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 2399,
+            "total_ops": 3270,
+            "gmac_s": 6.7923,
+            "mismatches": 0,
+            "leaf_sha256": "b3ec0d9ca46b67494b10f96840498863c9f0416c59a72a109b14a8ebfb91f85b"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 3525,
+            "total_ops": 4517,
+            "gmac_s": 9.9803,
+            "mismatches": 0,
+            "leaf_sha256": "b2a4b5d3e805b68fbc24675561accf56b49eb58e0211e9ab46884701d9509572"
+          }
+        ],
+        "pool_wall_ms": 3765.516,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38764489429917,
+          "gpu_proc_start_ns": 38764742021840,
+          "overlap_window_start_ns": 38764942021840,
+          "overlap_window_end_ns": 38767904839777,
+          "gpu_proc_end_ns": 38768004839777,
+          "cpu_pool_end_ns": 38768254946186,
+          "cpu_started_before_gpu_ms": 252.59,
+          "cpu_ended_after_gpu_ms": 250.11,
+          "strict_interior_overlap_ms": 2962.82,
+          "gpu_internal_kernel_ms": 3020.604
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 3503677091 23536 4707 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 3503677091,
+        "wall_ms": 3503.677,
+        "tflops": 235.36,
+        "tflops_exact": 235.3624,
+        "pct_peak": 47.07,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38769320188722,
+        "proc_end_ns": 38773091166831,
+        "proc_wall_ms": 3770.978,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 3.471,
+        "active_cores": 20,
+        "total_ops_in_window": 54771,
+        "x925_ops_in_window": 38640,
+        "a725_ops_in_window": 16131,
+        "total_macs_in_window": 459452448768,
+        "total_gmac_s": 132.3697,
+        "x925_gmac_s": 93.3846,
+        "a725_gmac_s": 38.9852,
+        "sha256_hashed_mb_s": 2068.28,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "2069cf4776cf48af8d87ffaa47a9629d578624888e27485b32eaa3a8919ca16c",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1847,
+            "total_ops": 2270,
+            "gmac_s": 4.4638,
+            "mismatches": 0,
+            "leaf_sha256": "899bfd495a73daacf34c9a55dcca65f333f9795bd29c68da3e5c2a9258409453"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 1830,
+            "total_ops": 2245,
+            "gmac_s": 4.4227,
+            "mismatches": 0,
+            "leaf_sha256": "0dff33536f7b120aac87fafe9ab9ae379acc52a9ba0a044ebe93f5ec824a046b"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 1468,
+            "total_ops": 1766,
+            "gmac_s": 3.5478,
+            "mismatches": 0,
+            "leaf_sha256": "de5cadb36a78e4eede6482e1b9053585ee5a314ac28ce2faa713db7ebe1a1f03"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 1803,
+            "total_ops": 2221,
+            "gmac_s": 4.3575,
+            "mismatches": 0,
+            "leaf_sha256": "8668ca9c7151fdebbae5a445e09326333c9093f9d38dced3aa453cbd89ba662d"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 1827,
+            "total_ops": 2249,
+            "gmac_s": 4.4155,
+            "mismatches": 0,
+            "leaf_sha256": "b5507f348796abb14749613f6ebfc1c9a36bc5eff0ecf6b586c9b00c50781a97"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 4445,
+            "total_ops": 5468,
+            "gmac_s": 10.7426,
+            "mismatches": 0,
+            "leaf_sha256": "3b00cc7e346979eecb07b4e4ae3f3c119a7eb98e75670edd360a56a7ab530731"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 4133,
+            "total_ops": 5154,
+            "gmac_s": 9.9886,
+            "mismatches": 0,
+            "leaf_sha256": "ce24ee4e54fadcd81ea00a1d7afa2f8a8f4d751ae594bf486119ce13ed9c9ab9"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 4307,
+            "total_ops": 5054,
+            "gmac_s": 10.4091,
+            "mismatches": 0,
+            "leaf_sha256": "2c0d06933a11d1895b413d2c80fb5f6c0c03ef4c9601a97e62ca03e79fc8d72b"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 4444,
+            "total_ops": 5397,
+            "gmac_s": 10.7402,
+            "mismatches": 0,
+            "leaf_sha256": "2c9306eddcec564142b6d2c6ee1455a552cb50e6325ed53ac41e745eeffe8820"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 4368,
+            "total_ops": 5375,
+            "gmac_s": 10.5565,
+            "mismatches": 0,
+            "leaf_sha256": "84f2cda2e27f8678b6581af9c180c60926d5a9f17e7edde78cf3896ef3ab3de5"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 1555,
+            "total_ops": 1865,
+            "gmac_s": 3.7581,
+            "mismatches": 0,
+            "leaf_sha256": "5bf1de9c1e933287afa593e4d61c6f2ec86b9a588df80d6a4959420d68f38e50"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 1418,
+            "total_ops": 1817,
+            "gmac_s": 3.427,
+            "mismatches": 0,
+            "leaf_sha256": "554fc3ce2836ff48d9fa4343dee6f89548899ed4430e92782baa8291fe16cbb1"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 1484,
+            "total_ops": 1794,
+            "gmac_s": 3.5865,
+            "mismatches": 0,
+            "leaf_sha256": "7732a81f4fc2384a44139803b0f534a120f0d3ca6866575cd259f11bbe9ca4b9"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1444,
+            "total_ops": 1720,
+            "gmac_s": 3.4898,
+            "mismatches": 0,
+            "leaf_sha256": "dde35fa72de19771bc8ce5bf62a56e53a6fb4202f84a72a0f8e7e3720e482d8a"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 1455,
+            "total_ops": 1764,
+            "gmac_s": 3.5164,
+            "mismatches": 0,
+            "leaf_sha256": "8564ae82f488ace2766199440404e0d356a09f984f78ff6579cd5a81623f4f55"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 2895,
+            "total_ops": 3727,
+            "gmac_s": 6.9966,
+            "mismatches": 0,
+            "leaf_sha256": "14f588795ca5dfbe36d1616721d6005fdc0499cec306e66995b145219ff4fe6c"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 4287,
+            "total_ops": 5313,
+            "gmac_s": 10.3608,
+            "mismatches": 0,
+            "leaf_sha256": "885200bc62a6c263904133680028ec6f2fc44358938dcfab7f674ededdd0639c"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 3161,
+            "total_ops": 4105,
+            "gmac_s": 7.6395,
+            "mismatches": 0,
+            "leaf_sha256": "9f02697199126a3b008f2b3d1e5b6fa9d35afdaf70b99339da2b769019c319c2"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 4373,
+            "total_ops": 5392,
+            "gmac_s": 10.5686,
+            "mismatches": 0,
+            "leaf_sha256": "7c826c06c0fc2a1309d680d9971a44904e74f4966fc505f0ad01cec4d822d71d"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 2227,
+            "total_ops": 2959,
+            "gmac_s": 5.3822,
+            "mismatches": 0,
+            "leaf_sha256": "b02d64721ef51fd36cad299b723871b06fa7181789b2487dd6e9590869a308ba"
+          }
+        ],
+        "pool_wall_ms": 4272.819,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38769068471306,
+          "gpu_proc_start_ns": 38769320188722,
+          "overlap_window_start_ns": 38769520188722,
+          "overlap_window_end_ns": 38772991166831,
+          "gpu_proc_end_ns": 38773091166831,
+          "cpu_pool_end_ns": 38773341290550,
+          "cpu_started_before_gpu_ms": 251.72,
+          "cpu_ended_after_gpu_ms": 250.12,
+          "strict_interior_overlap_ms": 3470.98,
+          "gpu_internal_kernel_ms": 3503.677
+        }
+      }
+    }
+  ],
+  "arm3b_coexec_19plus1_k8192_trials": [
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 2059099108 40048 8009 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 2059099108,
+        "wall_ms": 2059.099,
+        "tflops": 400.48,
+        "tflops_exact": 400.4828,
+        "pct_peak": 80.09,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38774336558688,
+        "proc_end_ns": 38776666285562,
+        "proc_wall_ms": 2329.727,
+        "pin_cpu": 14
+      },
+      "cpu": {
+        "window_s": 2.0297,
+        "active_cores": 19,
+        "total_ops_in_window": 31284,
+        "x925_ops_in_window": 22604,
+        "a725_ops_in_window": 8680,
+        "total_macs_in_window": 262429212672,
+        "total_gmac_s": 129.2929,
+        "x925_gmac_s": 93.4195,
+        "a725_gmac_s": 35.8734,
+        "sha256_hashed_mb_s": 2020.2,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "ca0a30f20b21ed01451e31e61dabf3da0538460ebd99856d7c51816ea81c7dac",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1063,
+            "total_ops": 1486,
+            "gmac_s": 4.3932,
+            "mismatches": 0,
+            "leaf_sha256": "b4828a3bd91f7913ca8818b7372a27c455d306b8175110dee6e15c18dff0a38a"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 855,
+            "total_ops": 1260,
+            "gmac_s": 3.5336,
+            "mismatches": 0,
+            "leaf_sha256": "0be49fdbb6db2b39e09b513e05fde05c98542fa7e68c85808ba94c028495dbac"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 957,
+            "total_ops": 1282,
+            "gmac_s": 3.9552,
+            "mismatches": 0,
+            "leaf_sha256": "e47328b567676ab98b9f2b0b37a7ef6a5f15c7321def66536f00cd6c889bd5b6"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 867,
+            "total_ops": 1190,
+            "gmac_s": 3.5832,
+            "mismatches": 0,
+            "leaf_sha256": "ebcb64efc8dc9ef79b4c15c5b21cf7901ef15e77764f12723ecfe1ae27016e87"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 1054,
+            "total_ops": 1473,
+            "gmac_s": 4.3561,
+            "mismatches": 0,
+            "leaf_sha256": "ad4e5ac0e74ed2d69335b86092b6a8025e5db9a6d87bfad8a779c0148acc2cc6"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 2592,
+            "total_ops": 3614,
+            "gmac_s": 10.7124,
+            "mismatches": 0,
+            "leaf_sha256": "a52b996fb015b1a71724dc457061eb6db12fc2bd606a0ea71c13e28e2302c25d"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 2204,
+            "total_ops": 3045,
+            "gmac_s": 9.1089,
+            "mismatches": 0,
+            "leaf_sha256": "8695896649572319631c0780a563f2d377e58fda4465a373a016698f3499308f"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 2250,
+            "total_ops": 3221,
+            "gmac_s": 9.299,
+            "mismatches": 0,
+            "leaf_sha256": "e11ffb1b5e9215a13c04774674c124137a849c43a4b7db88525e2a385cc13497"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 2576,
+            "total_ops": 3556,
+            "gmac_s": 10.6463,
+            "mismatches": 0,
+            "leaf_sha256": "12736f63d7ca5d643e6f7f2106b2a8c7b69e73cf5d032e5222efe61d5bcb3958"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 2594,
+            "total_ops": 3618,
+            "gmac_s": 10.7207,
+            "mismatches": 0,
+            "leaf_sha256": "8f23e7a0cda4ee10784a86f95711867268afad6c960180da4642618815f92978"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 1060,
+            "total_ops": 1469,
+            "gmac_s": 4.3808,
+            "mismatches": 0,
+            "leaf_sha256": "70c7170b5f7121551624f06d1bf01aaffa8258409bbe46ae8b4441ecfb2c914a"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 700,
+            "total_ops": 1119,
+            "gmac_s": 2.893,
+            "mismatches": 0,
+            "leaf_sha256": "6d848290dd4cf81de12fde4350e302bb2d219ffc79c52b4c2d6201063df89eda"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 1081,
+            "total_ops": 1503,
+            "gmac_s": 4.4676,
+            "mismatches": 0,
+            "leaf_sha256": "20f8739a100f031dcad9ffd4a8a81d507f4338c71e371f73f4b32e169b974287"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1043,
+            "total_ops": 1431,
+            "gmac_s": 4.3106,
+            "mismatches": 0,
+            "leaf_sha256": "3667475340a246e09a31c4f928e73dc8a1029d8af6eca798ea08891c05ce0bbe"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 2584,
+            "total_ops": 3425,
+            "gmac_s": 10.6793,
+            "mismatches": 0,
+            "leaf_sha256": "108904f473c30a8ec7c87a67ed1b69243695381e967f1aab78a5b7d5b43e34ec"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 2145,
+            "total_ops": 2894,
+            "gmac_s": 8.865,
+            "mismatches": 0,
+            "leaf_sha256": "9216af50fc280cb614a3ac71cc7cc3601616d32dd8af99c86475e98533a5b7f7"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 2332,
+            "total_ops": 3166,
+            "gmac_s": 9.6379,
+            "mismatches": 0,
+            "leaf_sha256": "b4edacb12215adadaa102e7bfbaa6256cc2c07b38e90f37ea14662142e5229f3"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 1309,
+            "total_ops": 2015,
+            "gmac_s": 5.4099,
+            "mismatches": 0,
+            "leaf_sha256": "6100af767453e43b1c5ef0902180c1c8e6deb1a814b02bb85f1b2744028b849f"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 2018,
+            "total_ops": 2969,
+            "gmac_s": 8.3401,
+            "mismatches": 0,
+            "leaf_sha256": "849f5074a2d95eadcdbb0229869e9c3bb8f53509342e8903ac5fc19c9b92cb45"
+          }
+        ],
+        "pool_wall_ms": 2831.499,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38774084932779,
+          "gpu_proc_start_ns": 38774336558688,
+          "overlap_window_start_ns": 38774536558688,
+          "overlap_window_end_ns": 38776566285562,
+          "gpu_proc_end_ns": 38776666285562,
+          "cpu_pool_end_ns": 38776916432096,
+          "cpu_started_before_gpu_ms": 251.63,
+          "cpu_ended_after_gpu_ms": 250.15,
+          "strict_interior_overlap_ms": 2029.73,
+          "gpu_internal_kernel_ms": 2059.099
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 2798060997 29471 5894 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 2798060997,
+        "wall_ms": 2798.061,
+        "tflops": 294.71,
+        "tflops_exact": 294.7161,
+        "pct_peak": 58.94,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38777932024562,
+        "proc_end_ns": 38780915793292,
+        "proc_wall_ms": 2983.769,
+        "pin_cpu": 14
+      },
+      "cpu": {
+        "window_s": 2.6838,
+        "active_cores": 19,
+        "total_ops_in_window": 43319,
+        "x925_ops_in_window": 32348,
+        "a725_ops_in_window": 10971,
+        "total_macs_in_window": 363386109952,
+        "total_gmac_s": 135.4014,
+        "x925_gmac_s": 101.1096,
+        "a725_gmac_s": 34.2919,
+        "sha256_hashed_mb_s": 2115.65,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "ff50610e454c7bbbabd61939add4f5431003aca189f7d95bceff5b48e11c3f10",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1415,
+            "total_ops": 1814,
+            "gmac_s": 4.4228,
+            "mismatches": 0,
+            "leaf_sha256": "9b8d73cb36889a31c7563fc56d53828aafc3e83dd8cdf90ca8fc97a0229ed615"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 1224,
+            "total_ops": 1641,
+            "gmac_s": 3.8258,
+            "mismatches": 0,
+            "leaf_sha256": "98b69a9242379df7fadeb50be74dcd52b4df908f17685b7e2651b2e214936ee1"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 1425,
+            "total_ops": 1850,
+            "gmac_s": 4.4541,
+            "mismatches": 0,
+            "leaf_sha256": "0db4496542f0a399d46cf9c78a579ab5b5aebdea01f6829230d44664e0eb24ae"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 1418,
+            "total_ops": 1836,
+            "gmac_s": 4.4322,
+            "mismatches": 0,
+            "leaf_sha256": "186cd56df8bc8e8567d219c79419872c71e3b5ef15ea1ee42f201e52718d7461"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 886,
+            "total_ops": 1248,
+            "gmac_s": 2.7694,
+            "mismatches": 0,
+            "leaf_sha256": "fa5fc7f4a4c78b4c4411e4a1c9501a1110d4bf2e11cb0f54fe36ad7765cda676"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 3434,
+            "total_ops": 4456,
+            "gmac_s": 10.7336,
+            "mismatches": 0,
+            "leaf_sha256": "a28fc781fd02a3b27a7cd741c9f51970d59f88d05335d4da659d645d9a59fd9c"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 3439,
+            "total_ops": 4458,
+            "gmac_s": 10.7492,
+            "mismatches": 0,
+            "leaf_sha256": "2fb4e12986e2182b6652c343a3923dfccb785a09304a5961d94af0f53a729c7d"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 3311,
+            "total_ops": 4045,
+            "gmac_s": 10.3491,
+            "mismatches": 0,
+            "leaf_sha256": "e874d5cf849b9fec3ee270b82b4a8c1f7c045c6133f2c3800ee85388e0680065"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 3429,
+            "total_ops": 4435,
+            "gmac_s": 10.718,
+            "mismatches": 0,
+            "leaf_sha256": "83e578be1bafb52c64ab4ef3703e2fb01fa55d552eee6a7a9718e11751fd0033"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 3379,
+            "total_ops": 4371,
+            "gmac_s": 10.5617,
+            "mismatches": 0,
+            "leaf_sha256": "3300433fc0f2a60f1cadca038b887cd529c082c95c660f4922d0990f56aaaeba"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 872,
+            "total_ops": 1235,
+            "gmac_s": 2.7256,
+            "mismatches": 0,
+            "leaf_sha256": "b71defe0457f71efbbf50571ad0e1b02ef145a27838b7ae6519e975d92674c8d"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 1417,
+            "total_ops": 1817,
+            "gmac_s": 4.4291,
+            "mismatches": 0,
+            "leaf_sha256": "554fc3ce2836ff48d9fa4343dee6f89548899ed4430e92782baa8291fe16cbb1"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 924,
+            "total_ops": 1294,
+            "gmac_s": 2.8881,
+            "mismatches": 0,
+            "leaf_sha256": "b19068f9e838b9134402caa9ca4fc239207ed6f41708335cd7b64b58dede93e3"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1390,
+            "total_ops": 1758,
+            "gmac_s": 4.3447,
+            "mismatches": 0,
+            "leaf_sha256": "04be258e151ee1d91f5845fc277385640488f5cff4c893de99aa9b2e87539c7b"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 2971,
+            "total_ops": 3767,
+            "gmac_s": 9.2864,
+            "mismatches": 0,
+            "leaf_sha256": "e2dd9652dc8bf01138f4796f3e0ca4651224db49d238420b099d8ec6abb1cbec"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 3059,
+            "total_ops": 3981,
+            "gmac_s": 9.5615,
+            "mismatches": 0,
+            "leaf_sha256": "7d6df81dfd17de0eef1e450276beb8890b9f3eedb1f7cd870311e5428b00eea3"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 3034,
+            "total_ops": 3735,
+            "gmac_s": 9.4833,
+            "mismatches": 0,
+            "leaf_sha256": "9e4c3ac586bb146e3dd5553d3be7f138645c863dd75ac3e730978487938de4c8"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 3233,
+            "total_ops": 3968,
+            "gmac_s": 10.1053,
+            "mismatches": 0,
+            "leaf_sha256": "5925bd646cde3bd9e8c4483862867df0f4503fa1664c03bb8e273e35acd7f08f"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 3059,
+            "total_ops": 4061,
+            "gmac_s": 9.5615,
+            "mismatches": 0,
+            "leaf_sha256": "1ba9e9cdbe9881da53cce75a0562b75de8a5e54f5e9cf0a2480d275f6c892a64"
+          }
+        ],
+        "pool_wall_ms": 3485.729,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38777680192557,
+          "gpu_proc_start_ns": 38777932024562,
+          "overlap_window_start_ns": 38778132024562,
+          "overlap_window_end_ns": 38780815793292,
+          "gpu_proc_end_ns": 38780915793292,
+          "cpu_pool_end_ns": 38781165921423,
+          "cpu_started_before_gpu_ms": 251.83,
+          "cpu_ended_after_gpu_ms": 250.13,
+          "strict_interior_overlap_ms": 2683.77,
+          "gpu_internal_kernel_ms": 2798.061
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 8192 3000 2583295561 31921 6384 8192 8192 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 8192,
+        "iters": 3000,
+        "wall_ns": 2583295561,
+        "wall_ms": 2583.296,
+        "tflops": 319.21,
+        "tflops_exact": 319.2177,
+        "pct_peak": 63.84,
+        "expected": 8192,
+        "got": 8192,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38782142156663,
+        "proc_end_ns": 38784990780817,
+        "proc_wall_ms": 2848.624,
+        "pin_cpu": 14
+      },
+      "cpu": {
+        "window_s": 2.5486,
+        "active_cores": 19,
+        "total_ops_in_window": 39017,
+        "x925_ops_in_window": 27846,
+        "a725_ops_in_window": 11171,
+        "total_macs_in_window": 327298318336,
+        "total_gmac_s": 128.4216,
+        "x925_gmac_s": 91.6531,
+        "a725_gmac_s": 36.7685,
+        "sha256_hashed_mb_s": 2006.59,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "c18c9b1df810faefbcb66cca76783a25d95fddbb2a382d7c996d7340ed7ecb4f",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 1295,
+            "total_ops": 1687,
+            "gmac_s": 4.2624,
+            "mismatches": 0,
+            "leaf_sha256": "6b4a8c4d738d4953eb2440bf6649deebc862097dc5c5136de177deb6d62f3b3b"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 1189,
+            "total_ops": 1448,
+            "gmac_s": 3.9135,
+            "mismatches": 0,
+            "leaf_sha256": "03dbc0a47a0dd847791175af752e8b78c45c4bc00b07b576c51475adf4fa0732"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 1322,
+            "total_ops": 1742,
+            "gmac_s": 4.3513,
+            "mismatches": 0,
+            "leaf_sha256": "e69b795a069720d9d69e94814a912466af0ecd1b7fca401178dffc9798cc51fd"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 902,
+            "total_ops": 1305,
+            "gmac_s": 2.9689,
+            "mismatches": 0,
+            "leaf_sha256": "e5695168cfa28799a06a5fd035be991b88461da8254eefc71f887599813d9584"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 1338,
+            "total_ops": 1762,
+            "gmac_s": 4.4039,
+            "mismatches": 0,
+            "leaf_sha256": "4a0817bd403f2a206aa010a5a30049b0d02ceb2da0bc7e93e39a1e16ab9b11b8"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 2574,
+            "total_ops": 3576,
+            "gmac_s": 8.4721,
+            "mismatches": 0,
+            "leaf_sha256": "af4f784045660ef2f522847820ffb1956403d2911e0c1e28e20d997a460385b3"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 3053,
+            "total_ops": 3899,
+            "gmac_s": 10.0487,
+            "mismatches": 0,
+            "leaf_sha256": "13396ffd84226239c855aeb63f85c0f8811f6ed93a8d7e33e59a40bf288a1e51"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 3260,
+            "total_ops": 4281,
+            "gmac_s": 10.73,
+            "mismatches": 0,
+            "leaf_sha256": "3046afe79819e198a75a1fc0bec48f12628e6a715aeac320697bf5e0016911d4"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 3123,
+            "total_ops": 4126,
+            "gmac_s": 10.2791,
+            "mismatches": 0,
+            "leaf_sha256": "35b2e394f1d45f92cafa11d8cbc4bf252e1eef3486e3c4ddbdaf5465dfa3b5f8"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 2931,
+            "total_ops": 3684,
+            "gmac_s": 9.6472,
+            "mismatches": 0,
+            "leaf_sha256": "6cbe54d4d51c43dbcbdb6b9dfb54547dc2f1cba63ff5ce32232240ddd4df71a0"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 1299,
+            "total_ops": 1721,
+            "gmac_s": 4.2756,
+            "mismatches": 0,
+            "leaf_sha256": "c59f7824e56775425e109bac24fd2db98eebfabfedd86b56b4886e50772f451c"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 1261,
+            "total_ops": 1676,
+            "gmac_s": 4.1505,
+            "mismatches": 0,
+            "leaf_sha256": "840271498f31a7df8219d81acf6023e606227823d48af77493437d870b516110"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 1309,
+            "total_ops": 1673,
+            "gmac_s": 4.3085,
+            "mismatches": 0,
+            "leaf_sha256": "f59398438d9b2b5a6a441d5d5efb8dec40a9e60dbc707a60d7869eb3fb971262"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 1256,
+            "total_ops": 1583,
+            "gmac_s": 4.134,
+            "mismatches": 0,
+            "leaf_sha256": "c8021568e2af6d15eb28d6bd34f54562492980c5b17e47b7044ac0931bc7ffbb"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 3099,
+            "total_ops": 4088,
+            "gmac_s": 10.2001,
+            "mismatches": 0,
+            "leaf_sha256": "4e801be8a01ca5549435c2712a44f7ebf0c87582c469c3d831e0ef8e94b76a8c"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 3237,
+            "total_ops": 4213,
+            "gmac_s": 10.6543,
+            "mismatches": 0,
+            "leaf_sha256": "ba50db9af7726713075df1c4f4732dab3e7d770e29c4c6b111481785cd295bf3"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 2087,
+            "total_ops": 2931,
+            "gmac_s": 6.8692,
+            "mismatches": 0,
+            "leaf_sha256": "f08823c5a965955bc847664f4cfd422b1ff4fb77474e08aef69e42a357d7bb20"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 1921,
+            "total_ops": 2874,
+            "gmac_s": 6.3228,
+            "mismatches": 0,
+            "leaf_sha256": "4332acae0ed59ce760f2091acbcfa5389521e2df814ccb3c2df4121a627fa2f5"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 2561,
+            "total_ops": 3401,
+            "gmac_s": 8.4293,
+            "mismatches": 0,
+            "leaf_sha256": "6be7c08b7e5a1419d4d3fe4d2e3ceef6b95d2566d5ff61b23ea2498978025cc3"
+          }
+        ],
+        "pool_wall_ms": 3351.46,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38781889440875,
+          "gpu_proc_start_ns": 38782142156663,
+          "overlap_window_start_ns": 38782342156663,
+          "overlap_window_end_ns": 38784890780817,
+          "gpu_proc_end_ns": 38784990780817,
+          "cpu_pool_end_ns": 38785240900786,
+          "cpu_started_before_gpu_ms": 252.72,
+          "cpu_ended_after_gpu_ms": 250.12,
+          "strict_interior_overlap_ms": 2548.62,
+          "gpu_internal_kernel_ms": 2583.296
+        }
+      }
+    }
+  ],
+  "arm3c_coexec_20of20_k131072_trials": [
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 131072 187 1758515994 46768 9353 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 131072,
+        "iters": 187,
+        "wall_ns": 1758515994,
+        "wall_ms": 1758.516,
+        "tflops": 467.68,
+        "tflops_exact": 467.6868,
+        "pct_peak": 93.53,
+        "expected": 131072,
+        "got": 131072,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38786334150655,
+        "proc_end_ns": 38788348832706,
+        "proc_wall_ms": 2014.682,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 1.7147,
+        "active_cores": 20,
+        "total_ops_in_window": 27075,
+        "x925_ops_in_window": 19040,
+        "a725_ops_in_window": 8035,
+        "total_macs_in_window": 227121561600,
+        "total_gmac_s": 132.457,
+        "x925_gmac_s": 93.1479,
+        "a725_gmac_s": 39.309,
+        "sha256_hashed_mb_s": 2069.64,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "1c7bc0b2b36fa93d2686fb5e61eb22588fd38ea8eb59459155311e943c406c54",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 595,
+            "total_ops": 933,
+            "gmac_s": 2.9109,
+            "mismatches": 0,
+            "leaf_sha256": "f23946888aa0013e204414f625dfa2f7102c023cf5bf1c38e2ad8d54abdba7f4"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 900,
+            "total_ops": 1278,
+            "gmac_s": 4.403,
+            "mismatches": 0,
+            "leaf_sha256": "a4fbdb62200a5932cdb738d1f8c900cc23d93b9f6627fae3e928ffaf94a6d42e"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 911,
+            "total_ops": 1294,
+            "gmac_s": 4.4568,
+            "mismatches": 0,
+            "leaf_sha256": "0e4a01121805d1c292e2aa8d9284c3a0e26ad1aa393f66c21c574439fd6f9161"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 735,
+            "total_ops": 996,
+            "gmac_s": 3.5958,
+            "mismatches": 0,
+            "leaf_sha256": "a35e51e159d6a39e13ef11299ff0edeb7fb0eb65019f5e78ba288548d1bbb8fd"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 891,
+            "total_ops": 1312,
+            "gmac_s": 4.359,
+            "mismatches": 0,
+            "leaf_sha256": "9fc29d9dfd2838b032d7896c55d66a60da963db33d246eb04dbb7e31fdf7ecd2"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 2177,
+            "total_ops": 3189,
+            "gmac_s": 10.6504,
+            "mismatches": 0,
+            "leaf_sha256": "06aeb9f9352c32cc1a89f4a2cc77ef8cefa5b387893f9b4b869af8d3755aecb7"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 1736,
+            "total_ops": 2335,
+            "gmac_s": 8.4929,
+            "mismatches": 0,
+            "leaf_sha256": "2e6655ae4bed305b7a1a72723678dd464a2bbcb1e9d6e8dd68cfe14cd0f76069"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 1364,
+            "total_ops": 2160,
+            "gmac_s": 6.673,
+            "mismatches": 0,
+            "leaf_sha256": "916d78a178d51042ebff61279972c24ca5639e444790e59965555f9f01f2167a"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 2007,
+            "total_ops": 2968,
+            "gmac_s": 9.8187,
+            "mismatches": 0,
+            "leaf_sha256": "8251c93d7501569f3e0004eeeaf59d5f118cbd0b3ef880ed6a8f06bd0cfbb423"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 1753,
+            "total_ops": 2556,
+            "gmac_s": 8.5761,
+            "mismatches": 0,
+            "leaf_sha256": "6ed2e1065d82fa31a8c0fc6ef7208723d865c37903613fe83f87982957b98960"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 922,
+            "total_ops": 1352,
+            "gmac_s": 4.5106,
+            "mismatches": 0,
+            "leaf_sha256": "f512bf23048fde11e2293bbe87907264582555f0467fb910dab8c6cb41ab13ac"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 906,
+            "total_ops": 1298,
+            "gmac_s": 4.4324,
+            "mismatches": 0,
+            "leaf_sha256": "47dd6b56cf06c16d201f445252b80ea6e3c3e9e9fee35342dcdc9c27628f61e6"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 349,
+            "total_ops": 536,
+            "gmac_s": 1.7074,
+            "mismatches": 0,
+            "leaf_sha256": "65d95caacc1d92cde2d488f5202f4e3ed6115532a05b793f3125382c0d85621e"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 909,
+            "total_ops": 1325,
+            "gmac_s": 4.447,
+            "mismatches": 0,
+            "leaf_sha256": "bafb9016dcf2ac07d4c5503a6f5e0337dcfac067dc8cfd7bd789455273750ff0"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 917,
+            "total_ops": 1316,
+            "gmac_s": 4.4862,
+            "mismatches": 0,
+            "leaf_sha256": "1838af9bee4b3db0881588cca7b6b831765ba9d4e52002cd934adbc5f75b1f84"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 1664,
+            "total_ops": 2491,
+            "gmac_s": 8.1407,
+            "mismatches": 0,
+            "leaf_sha256": "219eb53d2fc566fa03227b88aa01ef24aecf22c088061ea162cb8f836bc2b55d"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 2085,
+            "total_ops": 3080,
+            "gmac_s": 10.2003,
+            "mismatches": 0,
+            "leaf_sha256": "ca89c1d0eb1ca5d6e4da6855909c73ef30061ee1d5abdd50c783ef028093615b"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 1909,
+            "total_ops": 2923,
+            "gmac_s": 9.3393,
+            "mismatches": 0,
+            "leaf_sha256": "6cfd1a50fbf8f29345f39ee36260b30ed54373ae72523cfaf2b8cfd12294cfc8"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 2159,
+            "total_ops": 3169,
+            "gmac_s": 10.5623,
+            "mismatches": 0,
+            "leaf_sha256": "7a9624c602debd4a02cfb41ec36ee238b1fa3801e5cef6a64eb3bb438c93b222"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 2186,
+            "total_ops": 3176,
+            "gmac_s": 10.6944,
+            "mismatches": 0,
+            "leaf_sha256": "f22a866ffa910fbad366da306655ca473ae2acf59fc45c5a28068262dd058882"
+          }
+        ],
+        "pool_wall_ms": 2516.921,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38786082018075,
+          "gpu_proc_start_ns": 38786334150655,
+          "overlap_window_start_ns": 38786534150655,
+          "overlap_window_end_ns": 38788248832706,
+          "gpu_proc_end_ns": 38788348832706,
+          "cpu_pool_end_ns": 38788598939121,
+          "cpu_started_before_gpu_ms": 252.13,
+          "cpu_ended_after_gpu_ms": 250.11,
+          "strict_interior_overlap_ms": 1714.68,
+          "gpu_internal_kernel_ms": 1758.516
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 131072 187 1760085486 46726 9345 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 131072,
+        "iters": 187,
+        "wall_ns": 1760085486,
+        "wall_ms": 1760.085,
+        "tflops": 467.26,
+        "tflops_exact": 467.2697,
+        "pct_peak": 93.45,
+        "expected": 131072,
+        "got": 131072,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38789640160462,
+        "proc_end_ns": 38791662138105,
+        "proc_wall_ms": 2021.978,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 1.722,
+        "active_cores": 20,
+        "total_ops_in_window": 27645,
+        "x925_ops_in_window": 19636,
+        "a725_ops_in_window": 8009,
+        "total_macs_in_window": 231903068160,
+        "total_gmac_s": 134.6725,
+        "x925_gmac_s": 95.6567,
+        "a725_gmac_s": 39.0158,
+        "sha256_hashed_mb_s": 2104.26,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "5cef5eef5b210f60c889a2524780f099b930408ead6a4c4004b591f53b4c741d",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 703,
+            "total_ops": 1039,
+            "gmac_s": 3.4247,
+            "mismatches": 0,
+            "leaf_sha256": "45809454796146c364f57a71d75958d12c22a5329ec9e95508d63dce717fadf9"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 910,
+            "total_ops": 1284,
+            "gmac_s": 4.4331,
+            "mismatches": 0,
+            "leaf_sha256": "283eab4f9c744c23872478d7baf5680f37669c0ca78ac48f3ea5d98a0b055555"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 886,
+            "total_ops": 1312,
+            "gmac_s": 4.3161,
+            "mismatches": 0,
+            "leaf_sha256": "831920b7e2e15b459e4cc4e4bea370ce456ecfcbb2ac41b28e3c6c7e8eea6c9a"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 514,
+            "total_ops": 846,
+            "gmac_s": 2.5039,
+            "mismatches": 0,
+            "leaf_sha256": "8b97d08b04e5ef2d43a8b5eea2a3b1fb43b1e278581c9cea8549be5548a88283"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 688,
+            "total_ops": 1054,
+            "gmac_s": 3.3516,
+            "mismatches": 0,
+            "leaf_sha256": "260250dcdfbcfe2d72ea3fa5342bf7c86a7d5aaeedcbdbf0dc3f83080170119e"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 2029,
+            "total_ops": 2892,
+            "gmac_s": 9.8843,
+            "mismatches": 0,
+            "leaf_sha256": "52975f24e742ab149947d38745289c162217cef5157d8aef871aa9899f95cd8c"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 2071,
+            "total_ops": 3096,
+            "gmac_s": 10.0889,
+            "mismatches": 0,
+            "leaf_sha256": "345ba6298863503f102aeb7a4bae1c168da6e57003a2ea9b042bb1e2f6095d91"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 2193,
+            "total_ops": 3219,
+            "gmac_s": 10.6832,
+            "mismatches": 0,
+            "leaf_sha256": "9f3adec8cab1215941f92b2f4d50530e3402916a1fd80b97f17f2f3dcfb852d7"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 2175,
+            "total_ops": 3189,
+            "gmac_s": 10.5955,
+            "mismatches": 0,
+            "leaf_sha256": "bc52298fe7ef401ecc9616685a9e6084ae622682ae9d815550c85c7a7f0e9d87"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 2087,
+            "total_ops": 3101,
+            "gmac_s": 10.1668,
+            "mismatches": 0,
+            "leaf_sha256": "d7ad7c05db7aab9ec29b033314d332ac687388999464e6a4b38d350e78da0d6e"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 924,
+            "total_ops": 1344,
+            "gmac_s": 4.5013,
+            "mismatches": 0,
+            "leaf_sha256": "dd0d40103634b31739acaea0e59b7429f97f7184507a30ec55f893741e81206a"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 654,
+            "total_ops": 1011,
+            "gmac_s": 3.186,
+            "mismatches": 0,
+            "leaf_sha256": "5750802048acf11e8c31f6600b8a25ac1b11978cdd54a7cc351ed83fc28ead78"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 926,
+            "total_ops": 1356,
+            "gmac_s": 4.511,
+            "mismatches": 0,
+            "leaf_sha256": "d2a57ab1ed0685b84ed1c83266469b740c34230ddf16cd4fe067f3aa884f751d"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 886,
+            "total_ops": 1192,
+            "gmac_s": 4.3161,
+            "mismatches": 0,
+            "leaf_sha256": "6fce6ff9b1f9de7cb16b887a960f668a5a59952b941f40137689c6de5656791c"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 918,
+            "total_ops": 1296,
+            "gmac_s": 4.472,
+            "mismatches": 0,
+            "leaf_sha256": "55367c6ec6355bf7d0e111f836e6a48883e151bd2263f92f381a9635f991626b"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 2039,
+            "total_ops": 2880,
+            "gmac_s": 9.933,
+            "mismatches": 0,
+            "leaf_sha256": "8b29b7ed5e31d22dbbe128ad4923854ae78efa37129314d7f13d8dfc6615e6e1"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 2001,
+            "total_ops": 3018,
+            "gmac_s": 9.7479,
+            "mismatches": 0,
+            "leaf_sha256": "5bcad699060024040d7b5d3ad5f6edc73a568c99a6a4bda4d4850f6fcc22e6a2"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 2088,
+            "total_ops": 2867,
+            "gmac_s": 10.1717,
+            "mismatches": 0,
+            "leaf_sha256": "0a7b89f27dda454c93233a1802710ff7ee65f1f0af8178d8265d9fbc49407fe3"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 1172,
+            "total_ops": 1863,
+            "gmac_s": 5.7094,
+            "mismatches": 0,
+            "leaf_sha256": "dcdbcdc5e1fa02f8a12c99e09bef9d6a0148c12bb7db3577c199b38afc9e31fe"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 1781,
+            "total_ops": 2676,
+            "gmac_s": 8.6761,
+            "mismatches": 0,
+            "leaf_sha256": "219dfcbd3d7e2116d65d258a8f5714a0f3f0ded832b7020fce8ba93cecc5dbf3"
+          }
+        ],
+        "pool_wall_ms": 2522.839,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38789389408185,
+          "gpu_proc_start_ns": 38789640160462,
+          "overlap_window_start_ns": 38789840160462,
+          "overlap_window_end_ns": 38791562138105,
+          "gpu_proc_end_ns": 38791662138105,
+          "cpu_pool_end_ns": 38791912247607,
+          "cpu_started_before_gpu_ms": 250.75,
+          "cpu_ended_after_gpu_ms": 250.11,
+          "strict_interior_overlap_ms": 1721.98,
+          "gpu_internal_kernel_ms": 1760.085
+        }
+      }
+    },
+    {
+      "gpu": {
+        "raw_line": "NVFP4 4096 4096 131072 187 1770016576 46464 9292 131072 131072 68 0 INREG_OMMA_MICROBENCH PASS",
+        "m": 4096,
+        "n": 4096,
+        "k": 131072,
+        "iters": 187,
+        "wall_ns": 1770016576,
+        "wall_ms": 1770.017,
+        "tflops": 464.64,
+        "tflops_exact": 464.648,
+        "pct_peak": 92.92,
+        "expected": 131072,
+        "got": 131072,
+        "checked": 68,
+        "bad": 0,
+        "kernel_kind": "INREG_OMMA_MICROBENCH",
+        "verdict": "PASS",
+        "proc_start_ns": 38793017021858,
+        "proc_end_ns": 38795078420338,
+        "proc_wall_ms": 2061.398,
+        "pin_cpu": null
+      },
+      "cpu": {
+        "window_s": 1.7614,
+        "active_cores": 20,
+        "total_ops_in_window": 27416,
+        "x925_ops_in_window": 19290,
+        "a725_ops_in_window": 8126,
+        "total_macs_in_window": 229982076928,
+        "total_gmac_s": 130.5679,
+        "x925_gmac_s": 91.8681,
+        "a725_gmac_s": 38.6998,
+        "sha256_hashed_mb_s": 2040.12,
+        "total_mismatches": 0,
+        "cd22_parity": "PASS",
+        "merkle_root_sha256": "9fd572755250e91a2385eca1e659ceafb975d4d7eb5df97b85e75417d5d18e63",
+        "merkle_verified_om2_sha256": true,
+        "per_core": [
+          {
+            "cpu_id": 0,
+            "cluster": "A725",
+            "ops_in_window": 867,
+            "total_ops": 1216,
+            "gmac_s": 4.1291,
+            "mismatches": 0,
+            "leaf_sha256": "2e5f3325ffca032ab4212813f92a0a93afaaee58b4961b12f93c03633699da60"
+          },
+          {
+            "cpu_id": 1,
+            "cluster": "A725",
+            "ops_in_window": 930,
+            "total_ops": 1345,
+            "gmac_s": 4.4291,
+            "mismatches": 0,
+            "leaf_sha256": "1a2f095b69f66cdfb28d74df0fe994fb268441c5af74a2d353fa98b067d754d3"
+          },
+          {
+            "cpu_id": 2,
+            "cluster": "A725",
+            "ops_in_window": 878,
+            "total_ops": 1279,
+            "gmac_s": 4.1814,
+            "mismatches": 0,
+            "leaf_sha256": "d6c4991050c55ea95d355fece63f9b80925b6902357538541bb9b9b137f4583d"
+          },
+          {
+            "cpu_id": 3,
+            "cluster": "A725",
+            "ops_in_window": 835,
+            "total_ops": 1249,
+            "gmac_s": 3.9767,
+            "mismatches": 0,
+            "leaf_sha256": "fda580701cd372d335e66c10fd0f11000353a0f136328ddb866af48e680fabdd"
+          },
+          {
+            "cpu_id": 4,
+            "cluster": "A725",
+            "ops_in_window": 929,
+            "total_ops": 1349,
+            "gmac_s": 4.4243,
+            "mismatches": 0,
+            "leaf_sha256": "6e1f16af6966a753bf1a44db1b57da812072e61c1dbd671159ef88e47d5025ae"
+          },
+          {
+            "cpu_id": 5,
+            "cluster": "X925",
+            "ops_in_window": 1978,
+            "total_ops": 2802,
+            "gmac_s": 9.4202,
+            "mismatches": 0,
+            "leaf_sha256": "c882d110b254b7a94a37bb6d3bc8431613f3438c0899ccd7bc8ed778e9db28d5"
+          },
+          {
+            "cpu_id": 6,
+            "cluster": "X925",
+            "ops_in_window": 1752,
+            "total_ops": 2499,
+            "gmac_s": 8.3438,
+            "mismatches": 0,
+            "leaf_sha256": "f3401f1db7add6aa0e913ec6f6232955653752eb8c30c23e0b948460576cdc84"
+          },
+          {
+            "cpu_id": 7,
+            "cluster": "X925",
+            "ops_in_window": 2239,
+            "total_ops": 3247,
+            "gmac_s": 10.6632,
+            "mismatches": 0,
+            "leaf_sha256": "2aad6ac45574c535560201801880cbf0a25eb2da6fe36af58b9f1495a53ad721"
+          },
+          {
+            "cpu_id": 8,
+            "cluster": "X925",
+            "ops_in_window": 2219,
+            "total_ops": 3013,
+            "gmac_s": 10.5679,
+            "mismatches": 0,
+            "leaf_sha256": "21d30bb640e236d1af4ffa760c14646e442501f393e3f91996db7965aaf8f867"
+          },
+          {
+            "cpu_id": 9,
+            "cluster": "X925",
+            "ops_in_window": 2179,
+            "total_ops": 3192,
+            "gmac_s": 10.3774,
+            "mismatches": 0,
+            "leaf_sha256": "548e5996d0a53b78382a64ff2012d1d1b0dc2debcf9c0c7fa39d0f5ed002106c"
+          },
+          {
+            "cpu_id": 10,
+            "cluster": "A725",
+            "ops_in_window": 397,
+            "total_ops": 660,
+            "gmac_s": 1.8907,
+            "mismatches": 0,
+            "leaf_sha256": "d99fc71ff641890e866e7fb162a287387ece5bab29eb12179a8f49b67b84a2a1"
+          },
+          {
+            "cpu_id": 11,
+            "cluster": "A725",
+            "ops_in_window": 675,
+            "total_ops": 1070,
+            "gmac_s": 3.2147,
+            "mismatches": 0,
+            "leaf_sha256": "e881c298f6b6dba6130e8b8883d3fcac68056cb831ec6c6b7ce19d9baff8c14b"
+          },
+          {
+            "cpu_id": 12,
+            "cluster": "A725",
+            "ops_in_window": 886,
+            "total_ops": 1227,
+            "gmac_s": 4.2195,
+            "mismatches": 0,
+            "leaf_sha256": "e15356fda1f44f29e91de1a099093c7109b3157b212948e3e81412e1c0c440f8"
+          },
+          {
+            "cpu_id": 13,
+            "cluster": "A725",
+            "ops_in_window": 864,
+            "total_ops": 1276,
+            "gmac_s": 4.1148,
+            "mismatches": 0,
+            "leaf_sha256": "f4e77df40153524fdd5fb70b87431a3c50f0235f8b36308922ad95f0c4eb2947"
+          },
+          {
+            "cpu_id": 14,
+            "cluster": "A725",
+            "ops_in_window": 865,
+            "total_ops": 1286,
+            "gmac_s": 4.1195,
+            "mismatches": 0,
+            "leaf_sha256": "356683649083d9395749a026f585c08a5adebbba5028afd3d12f7a278bcd32bc"
+          },
+          {
+            "cpu_id": 15,
+            "cluster": "X925",
+            "ops_in_window": 1839,
+            "total_ops": 2763,
+            "gmac_s": 8.7582,
+            "mismatches": 0,
+            "leaf_sha256": "ab030e65aab9daa4a3582c3e86689d05ee5778c7c353acba8733f69194fa2343"
+          },
+          {
+            "cpu_id": 16,
+            "cluster": "X925",
+            "ops_in_window": 2082,
+            "total_ops": 3026,
+            "gmac_s": 9.9155,
+            "mismatches": 0,
+            "leaf_sha256": "c947a8570b58bfa01eeb304d23a3ed8bf7793682b1f6c28ca597e516ebbd4103"
+          },
+          {
+            "cpu_id": 17,
+            "cluster": "X925",
+            "ops_in_window": 1845,
+            "total_ops": 2393,
+            "gmac_s": 8.7868,
+            "mismatches": 0,
+            "leaf_sha256": "b2ca471320ea3ba7556583cacae88e72b31c9daec8c8dccb52d5aa23735a9818"
+          },
+          {
+            "cpu_id": 18,
+            "cluster": "X925",
+            "ops_in_window": 1048,
+            "total_ops": 1772,
+            "gmac_s": 4.9911,
+            "mismatches": 0,
+            "leaf_sha256": "f337b7c05f06d4b94fad051f464b3048241f2133ded6d6e6563e782ae126ed88"
+          },
+          {
+            "cpu_id": 19,
+            "cluster": "X925",
+            "ops_in_window": 2109,
+            "total_ops": 3028,
+            "gmac_s": 10.044,
+            "mismatches": 0,
+            "leaf_sha256": "5ad74975ce5bdee05d6eed68435ff43925aa10d7712cf3354ee0abac262d634c"
+          }
+        ],
+        "pool_wall_ms": 2564.136,
+        "overlap_proof": {
+          "cpu_pool_start_ns": 38792764389388,
+          "gpu_proc_start_ns": 38793017021858,
+          "overlap_window_start_ns": 38793217021858,
+          "overlap_window_end_ns": 38794978420338,
+          "gpu_proc_end_ns": 38795078420338,
+          "cpu_pool_end_ns": 38795328525134,
+          "cpu_started_before_gpu_ms": 252.63,
+          "cpu_ended_after_gpu_ms": 250.1,
+          "strict_interior_overlap_ms": 1761.4,
+          "gpu_internal_kernel_ms": 1770.017
+        }
+      }
+    }
+  ],
+  "dmesg_aien_tail": [
+    "dmesg_restricted_nonroot"
+  ]
+}
