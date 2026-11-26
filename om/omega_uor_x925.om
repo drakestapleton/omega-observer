@@ -1,0 +1,1209 @@
+om2
+note Pure seeded-OM-2 10-core DGX Spark Grace Cortex-X925 parallel E8_I8 worker.
+note Uses native Linux AArch64 fork + pipefds + cpuset on physical Grace X925 cores:
+note   [5, 6, 7, 8, 9, 15, 16, 17, 18, 19] (interleaved mask 0xf83e0).
+note Partitions along N (columns) so even M=1 GEMV scales across all 10 X925 cores.
+note Framed binary protocol identical to omega_uor_worker:
+note   REQ: [magic=0x4F554F52 "OUOR": u32][op: u32][payload_len: u32][payload]
+note   RSP: [status: u32][out_len: u32][output]
+note Ops:
+note   3 = OP_GEMM_E8_TABULATED : stateless 10-core parallel E8_I8
+note   4 = OP_SELF_TEST         : [134, 10, 64]
+note   5 = OP_E8_DELTA_INIT     : 10-core parallel E8_I8 + per-core L2-cached W_slice, A_prev, C_prev
+note   6 = OP_E8_DELTA_STEP     : 10-core parallel exact algebraic Merkle Delta-Matmul (C_old + dA * W^T)
+note   7 = OP_E8_CACHED_RUN     : 10-core parallel full E8_I8 using per-core cached transposed W_slice
+note   8 = OP_X925_INFO         : returns [num_workers=10: u64, x925_mask=0xf83e0: u64]
+
+note Hot inner-loop globals first for OM-2 X18..X26 pinning
+global slab ulong 256
+global wt uchar 131072
+global acc_row ulong 16384
+global c_prev ulong 131072
+global tx uchar 2097152
+
+global rx uchar 4194304
+global a_u ulong 262144
+global a_prev uchar 262144
+global row_hash ulong 16384
+global hdr uchar 16
+global rhd uchar 8
+global cfg ulong 16
+global sx ulong 8
+global sy ulong 8
+global sl ulong 8
+global sr0 ulong 8
+global sr1 ulong 8
+global r45 ulong 4
+
+note Parent IPC state for 10 workers (worker 0 is parent on CPU 5; 1..9 are forked X925 children)
+global x925_cores ulong 10
+global cpumask uchar 8
+global pfds uchar 8
+global wstat uchar 4
+global req_w int 10
+global rsp_r int 10
+global child_pid int 10
+global slice_j0 ulong 10
+global slice_nw ulong 10
+global ch_hdr uchar 16
+global ch_buf uchar 131072
+
+fn read_hdr want ulong to ulong
+got = ulong 0
+while lt got want bound 64
+n = read 0 hdr got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_rx_fd fd int off ulong want ulong to ulong
+got = ulong 0
+while lt got want bound 8388608
+n = read fd rx add off got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_ch_hdr_fd fd int want ulong to ulong
+got = ulong 0
+while lt got want bound 64
+n = read fd ch_hdr got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_ch_buf_fd fd int want ulong to ulong
+got = ulong 0
+while lt got want bound 262144
+n = read fd ch_buf got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn write_rhd want ulong to ulong
+sent = ulong 0
+while lt sent want bound 64
+n = write 1 rhd sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn write_tx want ulong to ulong
+sent = ulong 0
+while lt sent want bound 8388608
+n = write 1 tx sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn write_ch_hdr_fd fd int want ulong to ulong
+sent = ulong 0
+while lt sent want bound 64
+n = write fd ch_hdr sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn write_ch_buf_fd fd int want ulong to ulong
+sent = ulong 0
+while lt sent want bound 262144
+n = write fd ch_buf sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn write_rx_fd fd int off ulong want ulong to ulong
+sent = ulong 0
+while lt sent want bound 8388608
+n = write fd rx add off sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn ld_u32_hdr off ulong to ulong
+b0 = ulong get hdr off
+b1 = ulong get hdr add off ulong 1
+b2 = ulong get hdr add off ulong 2
+b3 = ulong get hdr add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn ld_u32_rx off ulong to ulong
+b0 = ulong get rx off
+b1 = ulong get rx add off ulong 1
+b2 = ulong get rx add off ulong 2
+b3 = ulong get rx add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn ld_u32_ch_hdr off ulong to ulong
+b0 = ulong get ch_hdr off
+b1 = ulong get ch_hdr add off ulong 1
+b2 = ulong get ch_hdr add off ulong 2
+b3 = ulong get ch_hdr add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn ld_u32_pfds off ulong to ulong
+b0 = ulong get pfds off
+b1 = ulong get pfds add off ulong 1
+b2 = ulong get pfds add off ulong 2
+b3 = ulong get pfds add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn st_u32_rhd off ulong v ulong to int
+put rhd off uchar and v ulong 255
+put rhd add off ulong 1 uchar and shr v ulong 8 ulong 255
+put rhd add off ulong 2 uchar and shr v ulong 16 ulong 255
+put rhd add off ulong 3 uchar and shr v ulong 24 ulong 255
+ret 0
+end
+
+fn st_u32_ch_hdr off ulong v ulong to int
+put ch_hdr off uchar and v ulong 255
+put ch_hdr add off ulong 1 uchar and shr v ulong 8 ulong 255
+put ch_hdr add off ulong 2 uchar and shr v ulong 16 ulong 255
+put ch_hdr add off ulong 3 uchar and shr v ulong 24 ulong 255
+ret 0
+end
+
+fn st_u64_ch_buf off ulong u ulong to int
+put ch_buf off uchar and u ulong 255
+put ch_buf add off ulong 1 uchar and shr u ulong 8 ulong 255
+put ch_buf add off ulong 2 uchar and shr u ulong 16 ulong 255
+put ch_buf add off ulong 3 uchar and shr u ulong 24 ulong 255
+put ch_buf add off ulong 4 uchar and shr u ulong 32 ulong 255
+put ch_buf add off ulong 5 uchar and shr u ulong 40 ulong 255
+put ch_buf add off ulong 6 uchar and shr u ulong 48 ulong 255
+put ch_buf add off ulong 7 uchar and shr u ulong 56 ulong 255
+ret 0
+end
+
+fn st_u64_tx off ulong u ulong to int
+put tx off uchar and u ulong 255
+put tx add off ulong 1 uchar and shr u ulong 8 ulong 255
+put tx add off ulong 2 uchar and shr u ulong 16 ulong 255
+put tx add off ulong 3 uchar and shr u ulong 24 ulong 255
+put tx add off ulong 4 uchar and shr u ulong 32 ulong 255
+put tx add off ulong 5 uchar and shr u ulong 40 ulong 255
+put tx add off ulong 6 uchar and shr u ulong 48 ulong 255
+put tx add off ulong 7 uchar and shr u ulong 56 ulong 255
+ret 0
+end
+
+fn pin_cpu cid ulong to int
+i = ulong 0
+while lt i ulong 8 bound 16
+put cpumask i uchar 0
+i = add i ulong 1
+end
+byte_idx = shr cid ulong 3
+bit_idx = and cid ulong 7
+put cpumask byte_idx uchar shl ulong 1 bit_idx
+r = cpuset int 0 cpumask ulong 0 ulong 8
+ret 0
+end
+
+note Zero-multiply algebraic E8_I8 slab builder
+fn e8_slab_pairs to int
+put slab ulong 0 ulong 0
+idx = ulong 1
+p = ulong 0
+while lt p ulong 7 bound 8
+if eq p ulong 1
+idx = ulong 79
+end
+np = sub ulong 0 get sy p
+q = add p ulong 1
+while lt q ulong 8 bound 8
+v = sub np get sy q
+put slab idx v
+put slab sub ulong 241 idx sub ulong 0 v
+idx = add idx ulong 1
+q = add q ulong 1
+end
+q = ulong 7
+while gt q p bound 8
+v = add np get sy q
+put slab idx v
+put slab sub ulong 241 idx sub ulong 0 v
+idx = add idx ulong 1
+q = sub q ulong 1
+end
+p = add p ulong 1
+end
+b01 = sub sub ulong 0 get sy ulong 0 get sy ulong 1
+b012 = sub b01 get sy ulong 2
+put slab ulong 241 sub b012 get sy ulong 3
+put slab ulong 242 sub b012 get sy ulong 4
+put slab ulong 243 sub b012 get sy ulong 5
+put slab ulong 244 sub b012 get sy ulong 6
+put slab ulong 245 sub b012 get sy ulong 7
+put slab ulong 246 add b012 get sy ulong 7
+put slab ulong 247 add b012 get sy ulong 6
+put slab ulong 248 add b012 get sy ulong 5
+put slab ulong 249 add b012 get sy ulong 4
+put slab ulong 250 add b012 get sy ulong 3
+b013 = sub b01 get sy ulong 3
+put slab ulong 251 sub b013 get sy ulong 4
+put slab ulong 252 sub b013 get sy ulong 5
+put slab ulong 253 sub b013 get sy ulong 6
+put slab ulong 254 sub b013 get sy ulong 7
+put slab ulong 255 add b013 get sy ulong 7
+ret 0
+end
+
+fn e8_slab_half_prep to int
+nx0 = sub ulong 0 get sx ulong 0
+m1 = sub nx0 get sx ulong 1
+p1 = add nx0 get sx ulong 1
+x2 = get sx ulong 2
+x3 = get sx ulong 3
+mm = sub ulong 0 add x2 x3
+mp = sub x3 x2
+pm = sub x2 x3
+pp = add x2 x3
+put sl ulong 0 add m1 mm
+put sl ulong 1 add m1 mp
+put sl ulong 2 add m1 pm
+put sl ulong 3 add m1 pp
+put sl ulong 4 add p1 mm
+put sl ulong 5 add p1 mp
+put sl ulong 6 add p1 pm
+put sl ulong 7 add p1 pp
+ret 0
+end
+
+fn e8_slab_half_right to int
+x4 = get sx ulong 4
+x5 = get sx ulong 5
+x6 = get sx ulong 6
+x7 = get sx ulong 7
+put r45 ulong 0 sub ulong 0 add x4 x5
+put r45 ulong 1 sub x5 x4
+put r45 ulong 2 sub x4 x5
+put r45 ulong 3 add x4 x5
+s = sub get r45 ulong 0 x6
+put sr0 ulong 0 sub s x7
+put sr1 ulong 0 add s x7
+s = add get r45 ulong 0 x6
+put sr0 ulong 1 add s x7
+put sr1 ulong 1 sub s x7
+s = sub get r45 ulong 1 x6
+put sr0 ulong 2 add s x7
+put sr1 ulong 2 sub s x7
+s = add get r45 ulong 1 x6
+put sr0 ulong 3 sub s x7
+put sr1 ulong 3 add s x7
+s = sub get r45 ulong 2 x6
+put sr0 ulong 4 add s x7
+put sr1 ulong 4 sub s x7
+s = add get r45 ulong 2 x6
+put sr0 ulong 5 sub s x7
+put sr1 ulong 5 add s x7
+s = sub get r45 ulong 3 x6
+put sr0 ulong 6 sub s x7
+put sr1 ulong 6 add s x7
+s = add get r45 ulong 3 x6
+put sr0 ulong 7 add s x7
+put sr1 ulong 7 sub s x7
+ret 0
+end
+
+fn e8_slab_half_fill hi ulong use_r1 ulong to int
+lv = get sl hi
+base = add ulong 15 shl hi ulong 3
+lo = ulong 0
+while lt lo ulong 8 bound 16
+v = ulong 0
+if eq use_r1 ulong 0
+v = add lv get sr0 lo
+else
+v = add lv get sr1 lo
+end
+k = add base lo
+put slab k v
+put slab sub ulong 241 k sub ulong 0 v
+lo = add lo ulong 1
+end
+ret 0
+end
+
+fn build_e8_slab_fast a_base ulong to int
+t = ulong 0
+while lt t ulong 8 bound 16
+v = get a_u add a_base t
+put sx t shl v ulong 4
+put sy t shl v ulong 5
+t = add t ulong 1
+end
+x = e8_slab_pairs
+x = e8_slab_half_prep
+x = e8_slab_half_right
+x = e8_slab_half_fill ulong 0 ulong 0
+x = e8_slab_half_fill ulong 1 ulong 1
+x = e8_slab_half_fill ulong 2 ulong 1
+x = e8_slab_half_fill ulong 3 ulong 0
+x = e8_slab_half_fill ulong 4 ulong 1
+x = e8_slab_half_fill ulong 5 ulong 0
+x = e8_slab_half_fill ulong 6 ulong 0
+x = e8_slab_half_fill ulong 7 ulong 1
+ret 0
+end
+
+fn accum_e8_block_4x w_off ulong n ulong to int
+j = ulong 0
+lim = and n ulong 18446744073709551612
+while lt j lim bound 16385
+c = ulong get wt w_off
+put acc_row j add get acc_row j get slab c
+w_off = add w_off ulong 1
+j = add j ulong 1
+c = ulong get wt w_off
+put acc_row j add get acc_row j get slab c
+w_off = add w_off ulong 1
+j = add j ulong 1
+c = ulong get wt w_off
+put acc_row j add get acc_row j get slab c
+w_off = add w_off ulong 1
+j = add j ulong 1
+c = ulong get wt w_off
+put acc_row j add get acc_row j get slab c
+w_off = add w_off ulong 1
+j = add j ulong 1
+end
+while lt j n bound 8
+c = ulong get wt w_off
+put acc_row j add get acc_row j get slab c
+w_off = add w_off ulong 1
+j = add j ulong 1
+end
+ret 0
+end
+
+fn accum_e8_cprev_4x w_off ulong c_off ulong n ulong to int
+j = ulong 0
+lim = and n ulong 18446744073709551612
+while lt j lim bound 16385
+c = ulong get wt w_off
+put c_prev c_off add get c_prev c_off get slab c
+w_off = add w_off ulong 1
+c_off = add c_off ulong 1
+c = ulong get wt w_off
+put c_prev c_off add get c_prev c_off get slab c
+w_off = add w_off ulong 1
+c_off = add c_off ulong 1
+c = ulong get wt w_off
+put c_prev c_off add get c_prev c_off get slab c
+w_off = add w_off ulong 1
+c_off = add c_off ulong 1
+c = ulong get wt w_off
+put c_prev c_off add get c_prev c_off get slab c
+w_off = add w_off ulong 1
+c_off = add c_off ulong 1
+j = add j ulong 4
+end
+while lt j n bound 8
+c = ulong get wt w_off
+put c_prev c_off add get c_prev c_off get slab c
+w_off = add w_off ulong 1
+c_off = add c_off ulong 1
+j = add j ulong 1
+end
+ret 0
+end
+
+fn transpose_slice w_base ulong nw ulong blocks ulong to int
+j = ulong 0
+while lt j nw bound 16385
+src = add w_base mul j blocks
+b = ulong 0
+dst = j
+while lt b blocks bound 16385
+put wt dst get rx add src b
+dst = add dst nw
+b = add b ulong 1
+end
+j = add j ulong 1
+end
+ret 0
+end
+
+fn hash_rx_row base ulong k ulong to ulong
+h = ulong 14695981039346656037
+p = ulong 0
+while lt p k bound 65537
+h = xor h ulong get rx add base p
+h = mul h ulong 1099511628211
+p = add p ulong 1
+end
+ret h
+end
+
+fn row_bytes_eq rx_base ulong prev_base ulong k ulong to ulong
+p = ulong 0
+while lt p k bound 65537
+if ne get rx add rx_base p get a_prev add prev_base p
+ret ulong 0
+end
+p = add p ulong 1
+end
+ret ulong 1
+end
+
+fn slice_unpack_a a_base ulong mk ulong to int
+i = ulong 0
+while lt i mk bound 262145
+b = ulong get rx add a_base i
+put a_u i sub xor b ulong 128 ulong 128
+i = add i ulong 1
+end
+ret 0
+end
+
+fn slice_run_row r ulong k ulong nw ulong blocks ulong to int
+j = ulong 0
+while lt j nw bound 16385
+put acc_row j ulong 0
+j = add j ulong 1
+end
+a_row = mul r k
+b = ulong 0
+w_off = ulong 0
+while lt b blocks bound 16385
+x = build_e8_slab_fast add a_row shl b ulong 3
+x = accum_e8_block_4x w_off nw
+w_off = add w_off nw
+b = add b ulong 1
+end
+ret 0
+end
+
+fn slice_pack_acc out_off ulong nw ulong to ulong
+j = ulong 0
+while lt j nw bound 16385
+x = st_u64_ch_buf out_off get acc_row j
+out_off = add out_off ulong 8
+j = add j ulong 1
+end
+ret out_off
+end
+
+fn slice_compute_full a_base ulong m ulong k ulong nw ulong to int
+blocks = shr k ulong 3
+x = slice_unpack_a a_base mul m k
+r = ulong 0
+out_off = ulong 0
+while lt r m bound 16385
+x = slice_run_row r k nw blocks
+out_off = slice_pack_acc out_off nw
+r = add r ulong 1
+end
+ret 0
+end
+
+fn slice_cache_a a_base ulong m ulong k ulong to int
+mk = mul m k
+i = ulong 0
+while lt i mk bound 262145
+b = get rx add a_base i
+put a_prev i b
+put a_u i sub xor ulong b ulong 128 ulong 128
+i = add i ulong 1
+end
+r = ulong 0
+while lt r m bound 16385
+put row_hash r hash_rx_row add a_base mul r k k
+r = add r ulong 1
+end
+ret 0
+end
+
+fn slice_init_row r ulong k ulong nw ulong blocks ulong to int
+c_off = mul r nw
+j = ulong 0
+while lt j nw bound 16385
+put c_prev add c_off j ulong 0
+j = add j ulong 1
+end
+a_row = mul r k
+b = ulong 0
+w_off = ulong 0
+while lt b blocks bound 16385
+x = build_e8_slab_fast add a_row shl b ulong 3
+x = accum_e8_cprev_4x w_off c_off nw
+w_off = add w_off nw
+b = add b ulong 1
+end
+ret 0
+end
+
+fn slice_pack_cprev tot ulong to int
+i = ulong 0
+out_off = ulong 0
+while lt i tot bound 131073
+x = st_u64_ch_buf out_off get c_prev i
+out_off = add out_off ulong 8
+i = add i ulong 1
+end
+ret 0
+end
+
+fn slice_delta_init a_base ulong m ulong k ulong nw ulong to int
+blocks = shr k ulong 3
+x = slice_cache_a a_base m k
+r = ulong 0
+while lt r m bound 16385
+x = slice_init_row r k nw blocks
+r = add r ulong 1
+end
+ret slice_pack_cprev mul m nw
+end
+
+fn slice_diff_block prev_off ulong rx_off ulong to ulong
+nz = ulong 0
+t = ulong 0
+while lt t ulong 8 bound 16
+nb = get rx add rx_off t
+ob = get a_prev add prev_off t
+if ne nb ob
+put a_prev add prev_off t nb
+nu = sub xor ulong nb ulong 128 ulong 128
+ou = sub xor ulong ob ulong 128 ulong 128
+put a_u t sub nu ou
+nz = ulong 1
+else
+put a_u t ulong 0
+end
+t = add t ulong 1
+end
+ret nz
+end
+
+fn slice_delta_row_update a_base ulong r ulong k ulong nw ulong blocks ulong to int
+prev_row = mul r k
+rx_row = add a_base prev_row
+c_off = mul r nw
+b = ulong 0
+w_off = ulong 0
+while lt b blocks bound 16385
+poff = shl b ulong 3
+nz = slice_diff_block add prev_row poff add rx_row poff
+if ne nz ulong 0
+x = build_e8_slab_fast ulong 0
+x = accum_e8_cprev_4x w_off c_off nw
+end
+w_off = add w_off nw
+b = add b ulong 1
+end
+ret 0
+end
+
+fn st_u32_ch_buf off ulong v ulong to int
+put ch_buf off uchar and v ulong 255
+put ch_buf add off ulong 1 uchar and shr v ulong 8 ulong 255
+put ch_buf add off ulong 2 uchar and shr v ulong 16 ulong 255
+put ch_buf add off ulong 3 uchar and shr v ulong 24 ulong 255
+ret 0
+end
+
+fn ld_u32_ch_buf off ulong to ulong
+b0 = ulong get ch_buf off
+b1 = ulong get ch_buf add off ulong 1
+b2 = ulong get ch_buf add off ulong 2
+b3 = ulong get ch_buf add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn pack_cprev_row_ch r ulong nw ulong off ulong to ulong
+c_off = mul r nw
+j = ulong 0
+while lt j nw bound 16385
+x = st_u64_ch_buf off get c_prev add c_off j
+off = add off ulong 8
+j = add j ulong 1
+end
+ret off
+end
+
+fn slice_delta_step_sparse a_base ulong m ulong k ulong nw ulong to ulong
+blocks = shr k ulong 3
+ndirty = ulong 0
+off = ulong 4
+r = ulong 0
+while lt r m bound 16385
+prev_row = mul r k
+rx_row = add a_base prev_row
+nh = hash_rx_row rx_row k
+same = ulong 0
+if eq nh get row_hash r
+same = row_bytes_eq rx_row prev_row k
+end
+if eq same ulong 0
+x = slice_delta_row_update a_base r k nw blocks
+put row_hash r nh
+x = st_u32_ch_buf off r
+off = add off ulong 4
+off = pack_cprev_row_ch r nw off
+ndirty = add ndirty ulong 1
+end
+r = add r ulong 1
+end
+x = st_u32_ch_buf ulong 0 ndirty
+ret off
+end
+
+fn slice_delta_step a_base ulong m ulong k ulong nw ulong to int
+blocks = shr k ulong 3
+r = ulong 0
+while lt r m bound 16385
+prev_row = mul r k
+rx_row = add a_base prev_row
+nh = hash_rx_row rx_row k
+same = ulong 0
+if eq nh get row_hash r
+same = row_bytes_eq rx_row prev_row k
+end
+if eq same ulong 0
+x = slice_delta_row_update a_base r k nw blocks
+put row_hash r nh
+end
+r = add r ulong 1
+end
+ret slice_pack_cprev mul m nw
+end
+
+fn child_exec cmd ulong m ulong k ulong nw ulong in_fd int to ulong
+blocks = shr k ulong 3
+mk = mul m k
+if le cmd ulong 2
+need = add mk mul nw blocks
+if ne read_rx_fd in_fd ulong 0 need need
+ret ulong 0
+end
+x = transpose_slice mk nw blocks
+if eq cmd ulong 1
+x = slice_compute_full ulong 0 m k nw
+else
+x = slice_delta_init ulong 0 m k nw
+end
+ret mul mul m nw ulong 8
+end
+if ne read_rx_fd in_fd ulong 0 mk mk
+ret ulong 0
+end
+if eq cmd ulong 3
+ret slice_delta_step_sparse ulong 0 m k nw
+end
+if eq cmd ulong 5
+x = slice_delta_step ulong 0 m k nw
+ret mul mul m nw ulong 8
+end
+x = slice_compute_full ulong 0 m k nw
+ret mul mul m nw ulong 8
+end
+
+fn child_loop in_fd int out_fd int to int
+while eq ulong 1 ulong 1 bound 1000000
+got = read_ch_hdr_fd in_fd ulong 16
+if ne got ulong 16
+ret 0
+end
+cmd = ld_u32_ch_hdr ulong 0
+m = ld_u32_ch_hdr ulong 4
+k = ld_u32_ch_hdr ulong 8
+nw = ld_u32_ch_hdr ulong 12
+out_bytes = child_exec cmd m k nw in_fd
+if eq out_bytes ulong 0
+ret 0
+end
+w = write_ch_buf_fd out_fd out_bytes
+if ne w out_bytes
+ret 0
+end
+end
+ret 0
+end
+
+fn send_reply st ulong out_len ulong to int
+x = st_u32_rhd ulong 0 st
+x = st_u32_rhd ulong 4 out_len
+w = write_rhd ulong 8
+if ne w ulong 8
+ret 1
+end
+if gt out_len ulong 0
+w = write_tx out_len
+if ne w out_len
+ret 1
+end
+end
+ret 0
+end
+
+fn plan_slices n ulong to int
+base = div n ulong 10
+extra = rem n ulong 10
+cur = ulong 0
+w = ulong 0
+while lt w ulong 10 bound 16
+nw = base
+if lt w extra
+nw = add nw ulong 1
+end
+put slice_j0 w cur
+put slice_nw w nw
+cur = add cur nw
+w = add w ulong 1
+end
+ret 0
+end
+
+fn copy_row8_ch_to_tx dst ulong src ulong row_bytes ulong to int
+b = ulong 0
+while lt b row_bytes bound 16385
+put tx dst get ch_buf src
+put tx add dst ulong 1 get ch_buf add src ulong 1
+put tx add dst ulong 2 get ch_buf add src ulong 2
+put tx add dst ulong 3 get ch_buf add src ulong 3
+put tx add dst ulong 4 get ch_buf add src ulong 4
+put tx add dst ulong 5 get ch_buf add src ulong 5
+put tx add dst ulong 6 get ch_buf add src ulong 6
+put tx add dst ulong 7 get ch_buf add src ulong 7
+dst = add dst ulong 8
+src = add src ulong 8
+b = add b ulong 8
+end
+ret 0
+end
+
+fn copy_slice_to_tx m ulong n ulong j0 ulong nw ulong to int
+r = ulong 0
+src = ulong 0
+row_bytes = shl nw ulong 3
+while lt r m bound 16385
+dst = shl add mul r n j0 ulong 3
+x = copy_row8_ch_to_tx dst src row_bytes
+src = add src row_bytes
+r = add r ulong 1
+end
+ret 0
+end
+
+fn apply_sparse_ch_to_tx n ulong j0 ulong nw ulong to int
+ndirty = ld_u32_ch_buf ulong 0
+row_bytes = shl nw ulong 3
+off = ulong 4
+d = ulong 0
+while lt d ndirty bound 16385
+r = ld_u32_ch_buf off
+off = add off ulong 4
+dst = shl add mul r n j0 ulong 3
+x = copy_row8_ch_to_tx dst off row_bytes
+off = add off row_bytes
+d = add d ulong 1
+end
+ret 0
+end
+
+fn read_ch_buf_off fd int off ulong want ulong to ulong
+got = ulong 0
+while lt got want bound 262144
+n = read fd ch_buf add off got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn dispatch_one w ulong to int
+nw = get slice_nw w
+if eq nw ulong 0
+ret 0
+end
+fd = get req_w w
+cmd = get cfg ulong 0
+m = get cfg ulong 3
+k = get cfg ulong 4
+x = st_u32_ch_hdr ulong 0 cmd
+x = st_u32_ch_hdr ulong 4 m
+x = st_u32_ch_hdr ulong 8 k
+x = st_u32_ch_hdr ulong 12 nw
+z = write_ch_hdr_fd fd ulong 16
+z = write_rx_fd fd get cfg ulong 1 mul m k
+if le cmd ulong 2
+blocks = shr k ulong 3
+j0 = get slice_j0 w
+z = write_rx_fd fd add get cfg ulong 2 mul j0 blocks mul nw blocks
+end
+ret 0
+end
+
+fn dispatch_children to int
+w = ulong 1
+while lt w ulong 10 bound 16
+x = dispatch_one w
+w = add w ulong 1
+end
+ret 0
+end
+
+fn collect_children cmd ulong m ulong n ulong to int
+w = ulong 1
+while lt w ulong 10 bound 16
+nw = get slice_nw w
+if gt nw ulong 0
+fd = get rsp_r w
+if eq cmd ulong 3
+got = read_ch_buf_off fd ulong 0 ulong 4
+ndirty = ld_u32_ch_buf ulong 0
+if gt ndirty ulong 0
+want = mul ndirty add ulong 4 shl nw ulong 3
+got = read_ch_buf_off fd ulong 4 want
+x = apply_sparse_ch_to_tx n get slice_j0 w nw
+end
+else
+want = shl mul m nw ulong 3
+got = read_ch_buf_fd fd want
+x = copy_slice_to_tx m n get slice_j0 w nw
+end
+end
+w = add w ulong 1
+end
+ret 0
+end
+
+fn run_par_cmd cmd ulong a_base ulong w_base ulong m ulong k ulong n ulong to int
+put cfg ulong 0 cmd
+put cfg ulong 1 a_base
+put cfg ulong 2 w_base
+put cfg ulong 3 m
+put cfg ulong 4 k
+put cfg ulong 5 n
+x = plan_slices n
+x = dispatch_children
+nw0 = get slice_nw ulong 0
+blocks = shr k ulong 3
+if gt nw0 ulong 0
+if le cmd ulong 2
+x = transpose_slice w_base nw0 blocks
+end
+if eq cmd ulong 1
+x = slice_compute_full a_base m k nw0
+x = copy_slice_to_tx m n ulong 0 nw0
+end
+if eq cmd ulong 2
+x = slice_delta_init a_base m k nw0
+x = copy_slice_to_tx m n ulong 0 nw0
+end
+if eq cmd ulong 3
+ob = slice_delta_step_sparse a_base m k nw0
+x = apply_sparse_ch_to_tx n ulong 0 nw0
+end
+if eq cmd ulong 5
+x = slice_delta_step a_base m k nw0
+x = copy_slice_to_tx m n ulong 0 nw0
+end
+if eq cmd ulong 4
+x = slice_compute_full a_base m k nw0
+x = copy_slice_to_tx m n ulong 0 nw0
+end
+end
+x = collect_children cmd m n
+if eq cmd ulong 2
+put cfg ulong 14 ulong 1
+end
+if eq cmd ulong 5
+put cfg ulong 14 ulong 1
+end
+ret send_reply ulong 0 shl mul m n ulong 3
+end
+
+fn check_e8_canon base ulong to ulong
+h = ulong 14695981039346656037
+i = ulong 0
+while lt i ulong 2048 bound 2049
+h = xor h ulong get rx add base i
+h = mul h ulong 1099511628211
+i = add i ulong 1
+end
+if eq h get cfg ulong 15
+ret ulong 1
+end
+ret ulong 0
+end
+
+fn handle_e8_par op ulong plen ulong to int
+if lt plen ulong 2060
+ret send_reply ulong 2 ulong 0
+end
+m = ld_u32_rx ulong 0
+k = ld_u32_rx ulong 4
+n = ld_u32_rx ulong 8
+if ne and k ulong 7 ulong 0
+ret send_reply ulong 4 ulong 0
+end
+blocks = shr k ulong 3
+mk = mul m k
+nb = mul n blocks
+if ne plen add ulong 2060 add mk nb
+ret send_reply ulong 3 ulong 0
+end
+if gt mk ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+if gt mul m n ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+if eq check_e8_canon ulong 12 ulong 0
+ret send_reply ulong 7 ulong 0
+end
+if eq op ulong 5
+put cfg ulong 8 m
+put cfg ulong 9 k
+put cfg ulong 10 n
+put cfg ulong 12 ulong 1
+ret run_par_cmd ulong 2 ulong 2060 add ulong 2060 mk m k n
+end
+ret run_par_cmd ulong 1 ulong 2060 add ulong 2060 mk m k n
+end
+
+fn handle_e8_par_cached op ulong plen ulong to int
+if eq get cfg ulong 12 ulong 0
+ret send_reply ulong 6 ulong 0
+end
+if lt plen ulong 12
+ret send_reply ulong 2 ulong 0
+end
+m = ld_u32_rx ulong 0
+k = ld_u32_rx ulong 4
+n = ld_u32_rx ulong 8
+if ne k get cfg ulong 9
+ret send_reply ulong 6 ulong 0
+end
+if ne n get cfg ulong 10
+ret send_reply ulong 6 ulong 0
+end
+if eq op ulong 6
+if ne m get cfg ulong 8
+ret send_reply ulong 6 ulong 0
+end
+end
+mk = mul m k
+if ne plen add ulong 12 mk
+ret send_reply ulong 3 ulong 0
+end
+if gt mul m n ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+if eq op ulong 6
+if eq get cfg ulong 14 ulong 1
+ret run_par_cmd ulong 3 ulong 12 ulong 0 m k n
+end
+ret run_par_cmd ulong 5 ulong 12 ulong 0 m k n
+end
+ret run_par_cmd ulong 4 ulong 12 ulong 0 m k n
+end
+
+fn handle_self_test to int
+x = st_u64_tx ulong 0 ulong 134
+x = st_u64_tx ulong 8 ulong 10
+x = st_u64_tx ulong 16 ulong 64
+ret send_reply ulong 0 ulong 24
+end
+
+fn handle_info to int
+x = st_u64_tx ulong 0 ulong 10
+x = st_u64_tx ulong 8 ulong 1016800
+ret send_reply ulong 0 ulong 16
+end
+
+fn dispatch_req magic ulong op ulong plen ulong to int
+if ne magic ulong 1330990930
+ret send_reply ulong 1 ulong 0
+end
+if ne op ulong 6
+put cfg ulong 14 ulong 0
+end
+if eq op ulong 3
+ret handle_e8_par op plen
+end
+if eq op ulong 4
+ret handle_self_test
+end
+if eq op ulong 5
+ret handle_e8_par op plen
+end
+if eq op ulong 6
+ret handle_e8_par_cached op plen
+end
+if eq op ulong 7
+ret handle_e8_par_cached op plen
+end
+if eq op ulong 8
+ret handle_info
+end
+ret send_reply ulong 5 ulong 0
+end
+
+fn child_enter w ulong in_fd int out_fd int to int
+k = ulong 1
+while lt k w bound 16
+z = fclose get req_w k
+z = fclose get rsp_r k
+k = add k ulong 1
+end
+x = pin_cpu get x925_cores w
+x = child_loop in_fd out_fd
+exit int 0
+end
+
+fn spawn_one w ulong to int
+if lt pipefds pfds ulong 0 ulong 8 int 0 long 0
+ret 1
+end
+in_r = int ld_u32_pfds ulong 0
+in_w = int ld_u32_pfds ulong 4
+if lt pipefds pfds ulong 0 ulong 8 int 0 long 0
+ret 1
+end
+out_r = int ld_u32_pfds ulong 0
+out_w = int ld_u32_pfds ulong 4
+pid = fork
+if lt pid long 0
+ret 1
+end
+if eq pid long 0
+z = fclose in_w
+z = fclose out_r
+q = child_enter w in_r out_w
+end
+z = fclose in_r
+z = fclose out_w
+put req_w w in_w
+put rsp_r w out_r
+put child_pid w int pid
+ret 0
+end
+
+fn spawn_pool to int
+put x925_cores ulong 0 ulong 5
+put x925_cores ulong 1 ulong 6
+put x925_cores ulong 2 ulong 7
+put x925_cores ulong 3 ulong 8
+put x925_cores ulong 4 ulong 9
+put x925_cores ulong 5 ulong 15
+put x925_cores ulong 6 ulong 16
+put x925_cores ulong 7 ulong 17
+put x925_cores ulong 8 ulong 18
+put x925_cores ulong 9 ulong 19
+w = ulong 1
+while lt w ulong 10 bound 16
+if ne spawn_one w 0
+ret 1
+end
+w = add w ulong 1
+end
+x = pin_cpu ulong 5
+ret 0
+end
+
+fn reap_pool to int
+w = ulong 1
+while lt w ulong 10 bound 16
+z = fclose get req_w w
+z = fclose get rsp_r w
+w = add w ulong 1
+end
+w = ulong 1
+while lt w ulong 10 bound 16
+z = waitpid get child_pid w wstat ulong 0 ulong 4 int 0
+w = add w ulong 1
+end
+ret 0
+end
+
+fn main to int
+put cfg ulong 15 ulong 16624105656535923301
+if ne spawn_pool 0
+ret 2
+end
+while eq ulong 1 ulong 1 bound 1000000
+got = read_hdr ulong 12
+if ne got ulong 12
+x = reap_pool
+ret 0
+end
+magic = ld_u32_hdr ulong 0
+op = ld_u32_hdr ulong 4
+plen = ld_u32_hdr ulong 8
+if gt plen ulong 4194304
+x = reap_pool
+ret 1
+end
+if gt plen ulong 0
+pg = read_rx_fd int 0 ulong 0 plen
+if ne pg plen
+x = reap_pool
+ret 0
+end
+end
+x = dispatch_req magic op plen
+end
+x = reap_pool
+ret 0
+end

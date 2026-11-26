@@ -1,6 +1,10 @@
 231a9ee93cbf9d121b0c62209f9f88c6bf7b9b21339dcf6da1fecb4b03e17c37  uor_matmul_omega_spark_results.json
 d5f6f4460e2807c63eb1df23fb97b75662af307d5bf3371bcb3cf5eccd3e7fda  uor_matmul_omega_macbook_m2_results.json
 70f46e0d87b49081a45307eaa282a8ea98dd224dfee4bf826f7830f946aa1913  RECEIPT-SPARK-20261126.md
-76abd161dad82df90546a587b14523dc3650e95125af997848275492f99d4f13  ../../om/omega_uor_worker.om
+5ecb1092077e4d69f7830f376aafa928ec04258dfdbe3bbb5ec6362630f46ac7  ../../om/omega_uor_worker.om
+5d8feb935e6e1745d359291931ad13fbac881504ef16dc2ad9ecbc1a9abfb70e  ../../om/e8_jit_gen.om
+d71fa41b626c2c1c2f7f307bcf2f81478fd8308c6df9b7af234fc2f6d7708504  ../../om/omega_uor_x925.om
 0a08aebc9b8dca57537c2e90a4bf96c14dec47f16ca162e38981b0440fcaa82b  ../../verdant-prism/omega-play-observer.holo
 3a4d789ce9a8f5acc477265af9d05b2b510aea171a378b424827b54b237cb988  ../../extension/manifest.json
+7e817b5a997d15c7ef5d5417efde57262b5403ab187c302b0b45e3679ff0c274  uor_unplayable_games_receipt.json
+a646ec10c40109ecf3dd631b2fc4e28c4b9838f4a0be2086a8c86ffaf711f8cb  uor_unplayable_games_receipt.md

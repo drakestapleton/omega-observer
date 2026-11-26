@@ -1,0 +1,364 @@
+om2
+note Pure seeded-OM-2 partial-evaluating E8_I8 weight-to-code JIT generator.
+note Reads real E8_I8 codebook + weight code matrix W from stdin:
+note   [target_mode:u32][k:u32][n:u32][E8_I8:2048 i8][W:n*(k/8) u8]
+note   target_mode: 0=linux-aarch64, 1=darwin-arm64 (a64macos), 2=linux-x86_64 (x86linux)
+note Emits standalone pure-OM-2 .om to stdout:
+note   - ZERO weight RAM (no E8 table, no W array)
+note   - ZERO multiplies in GEMM compute path
+note   - All 0 weights erased at JIT time
+note   - All +-16 / +-32 weights lowered to pure ulong bit-shifts + adds/subs
+
+global obuf uchar 65536
+global e8_raw uchar 2048
+global w_codes uchar 1048576
+global hdr uchar 12
+global st ulong 4
+global numbuf uchar 24
+
+text t_mac "target a64macos\n"
+text t_x86 "target x86linux\n"
+text t_om2 "om2\n"
+text t_g1 "global av ulong "
+text t_g2 "\nglobal outv ulong "
+text t_g3 "\nglobal tx uchar 2097152\nglobal rx uchar 1048576\nglobal hdr uchar 8\nglobal rhd uchar 8\n"
+text t_helpers "fn read_hdr want ulong to ulong\ngot = ulong 0\nwhile lt got want bound 64\nn = read 0 hdr got sub want got\nif le n 0\nret got\nend\ngot = add got ulong n\nend\nret got\nend\nfn read_rx want ulong to ulong\ngot = ulong 0\nwhile lt got want bound 2097152\nn = read 0 rx got sub want got\nif le n 0\nret got\nend\ngot = add got ulong n\nend\nret got\nend\nfn write_rhd want ulong to ulong\nsent = ulong 0\nwhile lt sent want bound 64\nn = write 1 rhd sent sub want sent\nif le n 0\nret sent\nend\nsent = add sent ulong n\nend\nret sent\nend\nfn write_tx want ulong to ulong\nsent = ulong 0\nwhile lt sent want bound 4194304\nn = write 1 tx sent sub want sent\nif le n 0\nret sent\nend\nsent = add sent ulong n\nend\nret sent\nend\nfn ld_u32_hdr off ulong to ulong\nb0 = ulong get hdr off\nb1 = ulong get hdr add off ulong 1\nb2 = ulong get hdr add off ulong 2\nb3 = ulong get hdr add off ulong 3\nv = or b0 shl b1 ulong 8\nv = or v shl b2 ulong 16\nv = or v shl b3 ulong 24\nret v\nend\nfn st_u32_rhd off ulong v ulong to int\nput rhd off uchar and v ulong 255\nput rhd add off ulong 1 uchar and shr v ulong 8 ulong 255\nput rhd add off ulong 2 uchar and shr v ulong 16 ulong 255\nput rhd add off ulong 3 uchar and shr v ulong 24 ulong 255\nret 0\nend\nfn st_u64_tx off ulong u ulong to int\nput tx off uchar and u ulong 255\nput tx add off ulong 1 uchar and shr u ulong 8 ulong 255\nput tx add off ulong 2 uchar and shr u ulong 16 ulong 255\nput tx add off ulong 3 uchar and shr u ulong 24 ulong 255\nput tx add off ulong 4 uchar and shr u ulong 32 ulong 255\nput tx add off ulong 5 uchar and shr u ulong 40 ulong 255\nput tx add off ulong 6 uchar and shr u ulong 48 ulong 255\nput tx add off ulong 7 uchar and shr u ulong 56 ulong 255\nret 0\nend\nfn send_reply st ulong out_len ulong to int\nx = st_u32_rhd ulong 0 st\nx = st_u32_rhd ulong 4 out_len\nw = write_rhd ulong 8\nif ne w ulong 8\nret 1\nend\nif gt out_len ulong 0\nw = write_tx out_len\nif ne w out_len\nret 1\nend\nend\nret 0\nend\n"
+text t_fnhdr "fn g"
+text t_fntail " to int\ns1 = ulong 0\ns2 = ulong 0\n"
+text t_s1set "s1 = get av ulong "
+text t_s1neg "s1 = sub ulong 0 get av ulong "
+text t_s1add "s1 = add s1 get av ulong "
+text t_s1sub "s1 = sub s1 get av ulong "
+text t_s2set "s2 = get av ulong "
+text t_s2neg "s2 = sub ulong 0 get av ulong "
+text t_s2add "s2 = add s2 get av ulong "
+text t_s2sub "s2 = sub s2 get av ulong "
+text t_putp "put outv ulong "
+text t_both " add shl s1 ulong 4 shl s2 ulong 5\n"
+text t_only1 " shl s1 ulong 4\n"
+text t_only2 " shl s2 ulong 5\n"
+text t_zero " ulong 0\n"
+text t_fnend "ret 0\nend\n"
+text t_unpack1 "fn unpack_row base ulong to int\np = ulong 0\nwhile lt p ulong "
+text t_unpack2 " bound 8192\nb = ulong get rx add base p\nput av p sub xor b ulong 128 ulong 128\np = add p ulong 1\nend\nret 0\nend\n"
+text t_pack1 "fn pack_row out_off ulong to ulong\nj = ulong 0\nwhile lt j ulong "
+text t_pack2 " bound 8192\nu = get outv j\nput tx out_off uchar and u ulong 255\nput tx add out_off ulong 1 uchar and shr u ulong 8 ulong 255\nput tx add out_off ulong 2 uchar and shr u ulong 16 ulong 255\nput tx add out_off ulong 3 uchar and shr u ulong 24 ulong 255\nput tx add out_off ulong 4 uchar and shr u ulong 32 ulong 255\nput tx add out_off ulong 5 uchar and shr u ulong 40 ulong 255\nput tx add out_off ulong 6 uchar and shr u ulong 48 ulong 255\nput tx add out_off ulong 7 uchar and shr u ulong 56 ulong 255\nout_off = add out_off ulong 8\nj = add j ulong 1\nend\nret out_off\nend\n"
+text t_run1 "fn run_row to int\n"
+text t_callg "x = g"
+text t_nl "\n"
+text t_main1 "fn main to int\nwhile eq ulong 1 ulong 1 bound 1000000\ngot = read_hdr ulong 8\nif ne got ulong 8\nret 0\nend\nmagic = ld_u32_hdr ulong 0\nm = ld_u32_hdr ulong 4\nif ne magic ulong 1330268500\nx = send_reply ulong 1 ulong 0\ncontinue\nend\nif eq m ulong 0\nx = send_reply ulong 2 ulong 0\ncontinue\nend\nin_len = mul m ulong "
+text t_main2 "\nout_len = mul m ulong "
+text t_main3 "\nif gt in_len ulong 1048576\nx = send_reply ulong 3 ulong 0\ncontinue\nend\nif gt out_len ulong 2097152\nx = send_reply ulong 3 ulong 0\ncontinue\nend\npg = read_rx in_len\nif ne pg in_len\nret 0\nend\nrow = ulong 0\nout_off = ulong 0\nwhile lt row m bound 65537\nx = unpack_row mul row ulong "
+text t_main4 "\nx = run_row\nout_off = pack_row out_off\nrow = add row ulong 1\nend\nx = send_reply ulong 0 out_off\nend\nret 0\nend\n"
+
+fn flush_out to int
+pos = get st ulong 0
+if eq pos ulong 0
+ret 0
+end
+sent = ulong 0
+while lt sent pos bound 131072
+w = write 1 obuf sent sub pos sent
+if le w 0
+exit 11
+end
+sent = add sent ulong w
+end
+put st ulong 0 ulong 0
+ret 0
+end
+
+fn emit_byte b uchar to int
+pos = get st ulong 0
+if ge pos ulong 64000
+x = flush_out
+pos = ulong 0
+end
+put obuf pos b
+put st ulong 0 add pos ulong 1
+ret 0
+end
+
+fn emit_txt s view uchar * to int
+n = len s
+pos = get st ulong 0
+if gt add pos n ulong 64000
+x = flush_out
+pos = ulong 0
+end
+i = ulong 0
+while lt i n bound 65536
+put obuf pos get s i
+pos = add pos ulong 1
+i = add i ulong 1
+end
+put st ulong 0 pos
+ret 0
+end
+
+fn emit_u64 v ulong to int
+if eq v ulong 0
+ret emit_byte uchar 48
+end
+cnt = ulong 0
+while gt v ulong 0 bound 24
+d = rem v ulong 10
+put numbuf cnt uchar add ulong 48 d
+v = div v ulong 10
+cnt = add cnt ulong 1
+end
+while gt cnt ulong 0 bound 24
+cnt = sub cnt ulong 1
+x = emit_byte get numbuf cnt
+end
+ret 0
+end
+
+fn read_hdr_all to ulong
+got = ulong 0
+while lt got ulong 12 bound 64
+n = read 0 hdr got sub ulong 12 got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_e8_all to ulong
+got = ulong 0
+while lt got ulong 2048 bound 4096
+n = read 0 e8_raw got sub ulong 2048 got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_w_all want ulong to ulong
+got = ulong 0
+while lt got want bound 2097152
+n = read 0 w_codes got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn ld_u32_h off ulong to ulong
+b0 = ulong get hdr off
+b1 = ulong get hdr add off ulong 1
+b2 = ulong get hdr add off ulong 2
+b3 = ulong get hdr add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn check_e8_valid to int
+i = ulong 0
+while lt i ulong 2048 bound 2049
+b = get e8_raw i
+ok = ulong 0
+if eq b uchar 0
+ok = ulong 1
+end
+if eq b uchar 16
+ok = ulong 1
+end
+if eq b uchar 32
+ok = ulong 1
+end
+if eq b uchar 240
+ok = ulong 1
+end
+if eq b uchar 224
+ok = ulong 1
+end
+if eq ok ulong 0
+ret 1
+end
+i = add i ulong 1
+end
+ret 0
+end
+
+fn emit_col j ulong blocks ulong to int
+h1 = ulong 0
+h2 = ulong 0
+wbase = mul j blocks
+b = ulong 0
+while lt b blocks bound 1024
+code = ulong get w_codes add wbase b
+ebase = mul code ulong 8
+pbase = mul b ulong 8
+t = ulong 0
+while lt t ulong 8 bound 16
+wv = get e8_raw add ebase t
+if ne wv uchar 0
+p = add pbase t
+if eq wv uchar 16
+if eq h1 ulong 0
+x = emit_txt t_s1set
+h1 = ulong 1
+else
+x = emit_txt t_s1add
+end
+x = emit_u64 p
+x = emit_txt t_nl
+end
+if eq wv uchar 240
+if eq h1 ulong 0
+x = emit_txt t_s1neg
+h1 = ulong 1
+else
+x = emit_txt t_s1sub
+end
+x = emit_u64 p
+x = emit_txt t_nl
+end
+if eq wv uchar 32
+if eq h2 ulong 0
+x = emit_txt t_s2set
+h2 = ulong 1
+else
+x = emit_txt t_s2add
+end
+x = emit_u64 p
+x = emit_txt t_nl
+end
+if eq wv uchar 224
+if eq h2 ulong 0
+x = emit_txt t_s2neg
+h2 = ulong 1
+else
+x = emit_txt t_s2sub
+end
+x = emit_u64 p
+x = emit_txt t_nl
+end
+end
+t = add t ulong 1
+end
+b = add b ulong 1
+end
+x = emit_txt t_putp
+x = emit_u64 j
+if eq h1 ulong 1
+if eq h2 ulong 1
+x = emit_txt t_both
+else
+x = emit_txt t_only1
+end
+else
+if eq h2 ulong 1
+x = emit_txt t_only2
+else
+x = emit_txt t_zero
+end
+end
+ret 0
+end
+
+fn emit_groups n ulong blocks ulong to ulong
+g = ulong 0
+j = ulong 0
+while lt j n bound 8192
+x = emit_txt t_fnhdr
+x = emit_u64 g
+x = emit_txt t_fntail
+end_j = add j ulong 8
+if gt end_j n
+end_j = n
+end
+while lt j end_j bound 16
+x = emit_col j blocks
+j = add j ulong 1
+end
+x = emit_txt t_fnend
+g = add g ulong 1
+end
+ret g
+end
+
+fn main to int
+if ne read_hdr_all ulong 12
+ret 1
+end
+tmode = ld_u32_h ulong 0
+k = ld_u32_h ulong 4
+n = ld_u32_h ulong 8
+if eq k ulong 0
+ret 2
+end
+if ne and k ulong 7 ulong 0
+ret 2
+end
+if gt k ulong 4096
+ret 2
+end
+if eq n ulong 0
+ret 3
+end
+if gt n ulong 4096
+ret 3
+end
+blocks = shr k ulong 3
+wlen = mul n blocks
+if gt wlen ulong 1048576
+ret 4
+end
+if ne read_e8_all ulong 2048
+ret 5
+end
+if ne check_e8_valid 0
+ret 5
+end
+if ne read_w_all wlen wlen
+ret 6
+end
+if eq tmode ulong 1
+x = emit_txt t_mac
+end
+if eq tmode ulong 2
+x = emit_txt t_x86
+end
+x = emit_txt t_om2
+x = emit_txt t_g1
+x = emit_u64 k
+x = emit_txt t_g2
+x = emit_u64 n
+x = emit_txt t_g3
+x = emit_txt t_helpers
+ng = emit_groups n blocks
+x = emit_txt t_unpack1
+x = emit_u64 k
+x = emit_txt t_unpack2
+x = emit_txt t_pack1
+x = emit_u64 n
+x = emit_txt t_pack2
+x = emit_txt t_run1
+gi = ulong 0
+while lt gi ng bound 1024
+x = emit_txt t_callg
+x = emit_u64 gi
+x = emit_txt t_nl
+gi = add gi ulong 1
+end
+x = emit_txt t_fnend
+x = emit_txt t_main1
+x = emit_u64 k
+x = emit_txt t_main2
+x = emit_u64 mul n ulong 8
+x = emit_txt t_main3
+x = emit_u64 k
+x = emit_txt t_main4
+x = flush_out
+ret 0
+end
