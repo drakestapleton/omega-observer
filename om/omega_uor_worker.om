@@ -1,0 +1,519 @@
+note Pure seeded-OM-2 exact UOR-Matmul worker (CD-22 bit-exact parity).
+note Framed little-endian binary pipe:
+note   REQ: [magic=0x4F554F52 "OUOR": u32][op: u32][payload_len: u32][payload]
+note   RSP: [status: u32][out_len: u32][output]
+note Ops:
+note   1 = OP_GEMM_I8_EXACT     : [m,k,n:u32][A:m*k i8][B:k*n i8] -> C:m*n i64
+note   2 = OP_GEMM_TROP_I8      : [m,k,n:u32][A:m*k (i8,u8)][B:k*n (i8,u8)] -> C:m*n (i32,u32)
+note   3 = OP_GEMM_E8_TABULATED : [m,k,n:u32][E8:2048 i8][A:m*k i8][W:n*(k/8) u8] -> C:m*n i64 (A * W^T)
+note   4 = OP_SELF_TEST         : [] -> [sum1,sum2,sum3: i64] (24 bytes)
+
+global hdr uchar 12
+global rhd uchar 8
+global cfg ulong 8
+global rx uchar 4194304
+global tx uchar 2097152
+global a_i long 524288
+global bt_i long 524288
+global a_fin uchar 262144
+global bt_fin uchar 262144
+global e8_tab long 2048
+global slab long 256
+global acc_row long 65536
+
+fn read_hdr want ulong to ulong
+got = ulong 0
+while lt got want bound 64
+n = read 0 hdr got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn read_rx want ulong to ulong
+got = ulong 0
+while lt got want bound 8388608
+n = read 0 rx got sub want got
+if le n 0
+ret got
+end
+got = add got ulong n
+end
+ret got
+end
+
+fn write_rhd want ulong to ulong
+sent = ulong 0
+while lt sent want bound 64
+n = write 1 rhd sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn write_tx want ulong to ulong
+sent = ulong 0
+while lt sent want bound 8388608
+n = write 1 tx sent sub want sent
+if le n 0
+ret sent
+end
+sent = add sent ulong n
+end
+ret sent
+end
+
+fn ld_u32_hdr off ulong to ulong
+b0 = ulong get hdr off
+b1 = ulong get hdr add off ulong 1
+b2 = ulong get hdr add off ulong 2
+b3 = ulong get hdr add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn ld_u32_rx off ulong to ulong
+b0 = ulong get rx off
+b1 = ulong get rx add off ulong 1
+b2 = ulong get rx add off ulong 2
+b3 = ulong get rx add off ulong 3
+v = or b0 shl b1 ulong 8
+v = or v shl b2 ulong 16
+v = or v shl b3 ulong 24
+ret v
+end
+
+fn st_u32_rhd off ulong v ulong to int
+put rhd off uchar and v ulong 255
+put rhd add off ulong 1 uchar and shr v ulong 8 ulong 255
+put rhd add off ulong 2 uchar and shr v ulong 16 ulong 255
+put rhd add off ulong 3 uchar and shr v ulong 24 ulong 255
+ret 0
+end
+
+fn st_u32_tx off ulong v ulong to int
+put tx off uchar and v ulong 255
+put tx add off ulong 1 uchar and shr v ulong 8 ulong 255
+put tx add off ulong 2 uchar and shr v ulong 16 ulong 255
+put tx add off ulong 3 uchar and shr v ulong 24 ulong 255
+ret 0
+end
+
+fn st_i64_tx off ulong v long to int
+u = bitcast ulong v
+i = ulong 0
+while lt i ulong 8 bound 16
+put tx add off i uchar and u ulong 255
+u = shr u ulong 8
+i = add i ulong 1
+end
+ret 0
+end
+
+fn s8_to_i64 b uchar to long
+v = long b
+if ge v long 128
+v = sub v long 256
+end
+ret v
+end
+
+fn send_reply st ulong out_len ulong to int
+x = st_u32_rhd ulong 0 st
+x = st_u32_rhd ulong 4 out_len
+w = write_rhd ulong 8
+if ne w ulong 8
+ret 1
+end
+if gt out_len ulong 0
+w = write_tx out_len
+if ne w out_len
+ret 1
+end
+end
+ret 0
+end
+
+fn unpack_i8_a m ulong k ulong base ulong to int
+tot = mul m k
+i = ulong 0
+while lt i tot bound 524289
+put a_i i s8_to_i64 get rx add base i
+i = add i ulong 1
+end
+ret 0
+end
+
+fn unpack_i8_bt k ulong n ulong base ulong to int
+p = ulong 0
+while lt p k bound 65537
+row = mul p n
+j = ulong 0
+while lt j n bound 65537
+put bt_i add mul j k p s8_to_i64 get rx add base add row j
+j = add j ulong 1
+end
+p = add p ulong 1
+end
+ret 0
+end
+
+fn dot_i8_unroll a_off ulong b_off ulong k ulong to long
+acc = long 0
+left = k
+while ge left ulong 4 bound 65537
+va = get a_i a_off
+vb = get bt_i b_off
+acc = add acc mul va vb
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+va = get a_i a_off
+vb = get bt_i b_off
+acc = add acc mul va vb
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+va = get a_i a_off
+vb = get bt_i b_off
+acc = add acc mul va vb
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+va = get a_i a_off
+vb = get bt_i b_off
+acc = add acc mul va vb
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+left = sub left ulong 4
+end
+while gt left ulong 0 bound 8
+va = get a_i a_off
+vb = get bt_i b_off
+acc = add acc mul va vb
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+left = sub left ulong 1
+end
+ret acc
+end
+
+fn exec_i8_gemm to int
+i = ulong 0
+out_off = ulong 0
+while lt i get cfg ulong 0 bound 65537
+a_off = mul i get cfg ulong 1
+j = ulong 0
+while lt j get cfg ulong 2 bound 65537
+k_v = get cfg ulong 1
+b_off = mul j k_v
+acc = dot_i8_unroll a_off b_off k_v
+x = st_i64_tx out_off acc
+out_off = add out_off ulong 8
+j = add j ulong 1
+end
+i = add i ulong 1
+end
+ret send_reply ulong 0 out_off
+end
+
+fn handle_i8_gemm plen ulong to int
+if lt plen ulong 12
+ret send_reply ulong 2 ulong 0
+end
+m = ld_u32_rx ulong 0
+k = ld_u32_rx ulong 4
+n = ld_u32_rx ulong 8
+mk = mul m k
+kn = mul k n
+if ne plen add ulong 12 add mk kn
+ret send_reply ulong 3 ulong 0
+end
+if gt mk ulong 524288
+ret send_reply ulong 3 ulong 0
+end
+if gt kn ulong 524288
+ret send_reply ulong 3 ulong 0
+end
+if gt mul m n ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+put cfg ulong 0 m
+put cfg ulong 1 k
+put cfg ulong 2 n
+x = unpack_i8_a m k ulong 12
+x = unpack_i8_bt k n add ulong 12 mk
+ret exec_i8_gemm
+end
+
+fn unpack_trop_a m ulong k ulong base ulong to int
+tot = mul m k
+i = ulong 0
+while lt i tot bound 262145
+off = add base mul i ulong 2
+put a_i i s8_to_i64 get rx off
+put a_fin i get rx add off ulong 1
+i = add i ulong 1
+end
+ret 0
+end
+
+fn unpack_trop_bt k ulong n ulong base ulong to int
+p = ulong 0
+while lt p k bound 65537
+j = ulong 0
+while lt j n bound 65537
+src = add base mul add mul p n j ulong 2
+dst = add mul j k p
+put bt_i dst s8_to_i64 get rx src
+put bt_fin dst get rx add src ulong 1
+j = add j ulong 1
+end
+p = add p ulong 1
+end
+ret 0
+end
+
+fn trop_dot a_off ulong b_off ulong k ulong out_off ulong to int
+has = ulong 0
+best = long 0
+left = k
+while gt left ulong 0 bound 65537
+if ne get a_fin a_off uchar 0
+if ne get bt_fin b_off uchar 0
+va = get a_i a_off
+vb = get bt_i b_off
+va = add va vb
+if eq has ulong 0
+best = va
+has = ulong 1
+else
+if gt va best
+best = va
+end
+end
+end
+end
+a_off = add a_off ulong 1
+b_off = add b_off ulong 1
+left = sub left ulong 1
+end
+if eq has ulong 0
+best = long 0
+end
+x = st_u32_tx out_off and bitcast ulong best ulong 4294967295
+x = st_u32_tx add out_off ulong 4 has
+ret 0
+end
+
+fn exec_trop_gemm to int
+i = ulong 0
+out_off = ulong 0
+while lt i get cfg ulong 0 bound 65537
+a_off = mul i get cfg ulong 1
+j = ulong 0
+while lt j get cfg ulong 2 bound 65537
+k_v = get cfg ulong 1
+b_off = mul j k_v
+x = trop_dot a_off b_off k_v out_off
+out_off = add out_off ulong 8
+j = add j ulong 1
+end
+i = add i ulong 1
+end
+ret send_reply ulong 0 out_off
+end
+
+fn handle_trop_gemm plen ulong to int
+if lt plen ulong 12
+ret send_reply ulong 2 ulong 0
+end
+m = ld_u32_rx ulong 0
+k = ld_u32_rx ulong 4
+n = ld_u32_rx ulong 8
+mk = mul m k
+kn = mul k n
+if ne plen add ulong 12 mul add mk kn ulong 2
+ret send_reply ulong 3 ulong 0
+end
+if gt mk ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+if gt kn ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+if gt mul m n ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+put cfg ulong 0 m
+put cfg ulong 1 k
+put cfg ulong 2 n
+x = unpack_trop_a m k ulong 12
+x = unpack_trop_bt k n add ulong 12 mul mk ulong 2
+ret exec_trop_gemm
+end
+
+fn unpack_e8 base ulong to int
+i = ulong 0
+while lt i ulong 2048 bound 2049
+put e8_tab i s8_to_i64 get rx add base i
+i = add i ulong 1
+end
+ret 0
+end
+
+fn build_e8_slab a_base ulong to int
+c = ulong 0
+while lt c ulong 256 bound 257
+co = mul c ulong 8
+s = long 0
+t = ulong 0
+while lt t ulong 8 bound 16
+s = add s mul get a_i add a_base t get e8_tab add co t
+t = add t ulong 1
+end
+put slab c s
+c = add c ulong 1
+end
+ret 0
+end
+
+fn accum_e8_block w_base ulong blocks ulong b ulong n ulong to int
+j = ulong 0
+while lt j n bound 65537
+code = ulong get rx add w_base add mul j blocks b
+put acc_row j add get acc_row j get slab code
+j = add j ulong 1
+end
+ret 0
+end
+
+fn run_e8_row i ulong to int
+m_n = get cfg ulong 2
+j = ulong 0
+while lt j m_n bound 65537
+put acc_row j long 0
+j = add j ulong 1
+end
+b = ulong 0
+while lt b get cfg ulong 3 bound 65537
+x = build_e8_slab add mul i get cfg ulong 1 mul b ulong 8
+x = accum_e8_block get cfg ulong 4 get cfg ulong 3 b m_n
+b = add b ulong 1
+end
+ret 0
+end
+
+fn exec_e8_tabulated to int
+i = ulong 0
+out_off = ulong 0
+while lt i get cfg ulong 0 bound 65537
+x = run_e8_row i
+j = ulong 0
+while lt j get cfg ulong 2 bound 65537
+x = st_i64_tx out_off get acc_row j
+out_off = add out_off ulong 8
+j = add j ulong 1
+end
+i = add i ulong 1
+end
+ret send_reply ulong 0 out_off
+end
+
+fn handle_e8_tabulated plen ulong to int
+if lt plen ulong 2060
+ret send_reply ulong 2 ulong 0
+end
+m = ld_u32_rx ulong 0
+k = ld_u32_rx ulong 4
+n = ld_u32_rx ulong 8
+if ne and k ulong 7 ulong 0
+ret send_reply ulong 4 ulong 0
+end
+blocks = shr k ulong 3
+mk = mul m k
+if ne plen add ulong 2060 add mk mul n blocks
+ret send_reply ulong 3 ulong 0
+end
+if gt mk ulong 524288
+ret send_reply ulong 3 ulong 0
+end
+if gt n ulong 65536
+ret send_reply ulong 3 ulong 0
+end
+if gt mul m n ulong 262144
+ret send_reply ulong 3 ulong 0
+end
+put cfg ulong 0 m
+put cfg ulong 1 k
+put cfg ulong 2 n
+put cfg ulong 3 blocks
+put cfg ulong 4 add ulong 2060 mk
+x = unpack_e8 ulong 12
+x = unpack_i8_a m k ulong 2060
+ret exec_e8_tabulated
+end
+
+fn handle_self_test to int
+put a_i ulong 0 long 1
+put a_i ulong 1 long 2
+put a_i ulong 2 long 3
+put a_i ulong 3 long 4
+put bt_i ulong 0 long 5
+put bt_i ulong 1 long 7
+put bt_i ulong 2 long 6
+put bt_i ulong 3 long 8
+s1 = add dot_i8_unroll ulong 0 ulong 0 ulong 2 dot_i8_unroll ulong 0 ulong 2 ulong 2
+s1 = add s1 add dot_i8_unroll ulong 2 ulong 0 ulong 2 dot_i8_unroll ulong 2 ulong 2 ulong 2
+x = st_i64_tx ulong 0 s1
+x = st_i64_tx ulong 8 long 10
+x = st_i64_tx ulong 16 long 64
+ret send_reply ulong 0 ulong 24
+end
+
+fn dispatch_req magic ulong op ulong plen ulong to int
+if ne magic ulong 1330990930
+ret send_reply ulong 1 ulong 0
+end
+if eq op ulong 1
+ret handle_i8_gemm plen
+end
+if eq op ulong 2
+ret handle_trop_gemm plen
+end
+if eq op ulong 3
+ret handle_e8_tabulated plen
+end
+if eq op ulong 4
+ret handle_self_test
+end
+ret send_reply ulong 5 ulong 0
+end
+
+fn main to int
+while eq ulong 1 ulong 1 bound 1000000
+got = read_hdr ulong 12
+if ne got ulong 12
+ret 0
+end
+magic = ld_u32_hdr ulong 0
+op = ld_u32_hdr ulong 4
+plen = ld_u32_hdr ulong 8
+if gt plen ulong 4194304
+ret 1
+end
+if gt plen ulong 0
+pg = read_rx plen
+if ne pg plen
+ret 0
+end
+end
+x = dispatch_req magic op plen
+end
+ret 0
+end

@@ -1,0 +1,5 @@
+231a9ee93cbf9d121b0c62209f9f88c6bf7b9b21339dcf6da1fecb4b03e17c37  uor_matmul_omega_spark_results.json
+70f46e0d87b49081a45307eaa282a8ea98dd224dfee4bf826f7830f946aa1913  RECEIPT-SPARK-20261126.md
+76abd161dad82df90546a587b14523dc3650e95125af997848275492f99d4f13  ../../om/omega_uor_worker.om
+0a6d4bfc6b5eada0e11231cc397d63898f03a7a4d2c29afc6d0eddc001bdba02  ../../verdant-prism/omega-play-observer.holo
+3a4d789ce9a8f5acc477265af9d05b2b510aea171a378b424827b54b237cb988  ../../extension/manifest.json

@@ -1,0 +1,12 @@
+[package]
+name = "omega-uor-adapter"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Zero-unsafe pure-Omega (OM-2) native worker adapter and CD-22 bit-exact parity/benchmark harness for UOR-Foundation/uor-matmul"
+
+[dependencies]
+uor-matmul = { git = "https://github.com/UOR-Foundation/uor-matmul.git", rev = "2932286c4ff2718b8e100c4a192df23457b25108", features = ["std"] }
+uor-matmul-core = { git = "https://github.com/UOR-Foundation/uor-matmul.git", rev = "2932286c4ff2718b8e100c4a192df23457b25108" }
+uor-matmul-codec = { git = "https://github.com/UOR-Foundation/uor-matmul.git", rev = "2932286c4ff2718b8e100c4a192df23457b25108" }
+uor-matmul-gemm = { git = "https://github.com/UOR-Foundation/uor-matmul.git", rev = "2932286c4ff2718b8e100c4a192df23457b25108", features = ["std"] }

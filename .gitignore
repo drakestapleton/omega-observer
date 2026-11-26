@@ -1,0 +1,4 @@
+rust/target/
+rust/Cargo.lock
+om/out/
+.DS_Store
