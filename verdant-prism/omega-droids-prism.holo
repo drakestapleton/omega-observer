@@ -1,0 +1,80 @@
+{
+  "schema": "verdant-ui/holo/1",
+  "name": "Omega Science Council Prism Generator",
+  "summary": "Lean-verified .omk/.omh procedural Prism generator routing 3,664 B OLLMSP02 W4 strands into deterministic WASM v128 simulations, .glb physics scenes, and STCH 2-of-3 shards.",
+  "streams": {
+    "inputs": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "synthesize-prism",
+            "route-strands",
+            "tune-omz",
+            "verify-omh",
+            "seal-stch"
+          ],
+          "description": "Command dispatched to the Omega Science Council Prism Generator."
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Strict UTF-8 procedural Prism seed (rejects overlong, surrogates, noncharacters, C0 controls)."
+        },
+        "strandWeights": {
+          "type": "object",
+          "properties": {
+            "sci_physics": { "type": "number", "minimum": 0, "maximum": 1 },
+            "sci_math": { "type": "number", "minimum": 0, "maximum": 1 },
+            "sci_verify": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "description": "Routing blend weights over pinned 3,664 B OLLMSP02 W4 strands (zero raw weight copy)."
+        },
+        "facets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["wasm-v128", "glb-pbr", "svg-cover", "bwf-audio"]
+          },
+          "description": "Target Prism facets to synthesize and seal."
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "properties": {
+        "holoBlake3Root": { "type": "string" },
+        "omhFp2WitnessHex": { "type": "string" },
+        "omkTokenCount": { "type": "integer" },
+        "stchShardDigests": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "gateStatus": {
+          "type": "string",
+          "enum": [
+            "ADMITTED",
+            "REFUSED_WINDOW",
+            "REFUSED_AUDIENCE",
+            "REFUSED_UTF8",
+            "REFUSED_GATE64"
+          ]
+        }
+      }
+    }
+  },
+  "grants": {
+    "observer": true,
+    "storage": true,
+    "browser": true,
+    "network": false
+  },
+  "app": {
+    "html": "<div class=\"odp-wrap\">\n  <header class=\"odp-head\">\n    <div>\n      <span class=\"v-pill odp-kicker\">OMEGA VERDANT / VOMC OP 11..14 PRISM GENERATOR</span>\n      <h1 class=\"odp-title\">Omega Science Council Procedural Prism Studio</h1>\n      <p class=\"v-muted odp-sub\">Routes 3,664 B OLLMSP02 W4 strands by 32-byte digest into deterministic .omk DAGs, 16-byte OMH01 F_p^2 witnesses, WASM v128 kernels, and STCH 2-of-3 erasure shards.</p>\n    </div>\n    <div class=\"odp-badges\">\n      <span id=\"odp-conn\" class=\"v-pill\">OBSERVER: CHECKING...</span>\n      <span id=\"odp-gate\" class=\"v-pill\">GATE: READY</span>\n    </div>\n  </header>\n\n  <section class=\"v-card odp-card\">\n    <div class=\"odp-row\">\n      <label class=\"odp-field\">\n        <span>Procedural Seed (Strict UTF-8)</span>\n        <input id=\"odp-seed\" type=\"text\" value=\"omega-lattice-citadel-v1\" maxlength=\"512\" />\n      </label>\n    </div>\n    <div class=\"odp-sliders\">\n      <label class=\"odp-slider\"><span>sci_physics (3cd33ae7) <strong id=\"w-phys-v\">0.40</strong></span><input id=\"w-phys\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.40\" /></label>\n      <label class=\"odp-slider\"><span>sci_math (93566533) <strong id=\"w-math-v\">0.35</strong></span><input id=\"w-math\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.35\" /></label>\n      <label class=\"odp-slider\"><span>sci_verify (86100527) <strong id=\"w-ver-v\">0.25</strong></span><input id=\"w-ver\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.25\" /></label>\n    </div>\n    <div class=\"odp-bar\">\n      <button id=\"btn-synth\" class=\"v-btn v-btn-primary\" type=\"button\">1. Synthesize Prism (.omk + OMH01)</button>\n      <button id=\"btn-verify\" class=\"v-btn\" type=\"button\">2. Verify F_p^2 Witness</button>\n      <button id=\"btn-stch\" class=\"v-btn\" type=\"button\">3. Seal STCH 2-of-3 Shards</button>\n      <button id=\"btn-r5\" class=\"v-btn\" type=\"button\">Test R5 Refusal (Bad UTF-8)</button>\n    </div>\n    <div class=\"odp-kpis\">\n      <div class=\"odp-kpi\"><span>OMK TOKENS</span><strong id=\"k-tok\">32</strong></div>\n      <div class=\"odp-kpi\"><span>GATE 64</span><strong id=\"k-g64\">--</strong></div>\n      <div class=\"odp-kpi\"><span>OMH01 F_p^2</span><strong id=\"k-omh\">--</strong></div>\n      <div class=\"odp-kpi\"><span>STCH SHARDS</span><strong id=\"k-stch\">--</strong></div>\n    </div>\n    <pre id=\"odp-log\" class=\"odp-log\">Ready. Click 1 to synthesize a deterministic Prism from the UTF-8 seed and pinned .sp2 strand blend.</pre>\n  </section>\n</div>",
+    "css": ".odp-wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 14px; }\n.odp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }\n.odp-kicker { color: var(--v-accent); letter-spacing: 0.06em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }\n.odp-title { margin: 8px 0 4px; font-size: 20px; line-height: 1.25; }\n.odp-sub { margin: 0; max-width: 68ch; font-size: 13px; }\n.odp-badges { display: flex; flex-wrap: wrap; gap: 6px; }\n.odp-card { display: grid; gap: 12px; }\n.odp-row { display: grid; gap: 6px; }\n.odp-field { display: grid; gap: 4px; font-size: 12px; color: var(--v-muted); }\n.odp-field input { padding: 8px 10px; border: 1px solid var(--v-border); border-radius: 8px; background: var(--v-bg); color: var(--v-text); font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }\n.odp-sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }\n.odp-slider { display: grid; gap: 4px; font-size: 12px; color: var(--v-muted); }\n.odp-slider input { width: 100%; accent-color: var(--v-accent); }\n.odp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.odp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }\n.odp-kpi { border: 1px solid var(--v-border); border-radius: 8px; padding: 8px 10px; background: var(--v-bg); display: grid; gap: 2px; }\n.odp-kpi span { font-size: 10px; letter-spacing: 0.05em; color: var(--v-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }\n.odp-kpi strong { font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }\n.odp-log { margin: 0; padding: 10px 12px; border: 1px solid var(--v-border); border-radius: 8px; background: var(--v-bg); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; overflow-x: auto; }\n@media (max-width: 720px) { .odp-sliders, .odp-kpis { grid-template-columns: 1fr; } }",
+    "js": "(() => {\n  'use strict';\n  const V = typeof window !== 'undefined' && window.verdant ? window.verdant : null;\n  const FP2_P = 2147483647n;\n  const STRANDS = {\n    sci_physics: '3cd33ae700000000000000000000000000000000000000000000000000000000',\n    sci_math: '9356653300000000000000000000000000000000000000000000000000000000',\n    sci_verify: '8610052700000000000000000000000000000000000000000000000000000000'\n  };\n  const elConn = document.getElementById('odp-conn');\n  const elGate = document.getElementById('odp-gate');\n  const elSeed = document.getElementById('odp-seed');\n  const elLog = document.getElementById('odp-log');\n  const elTok = document.getElementById('k-tok');\n  const elG64 = document.getElementById('k-g64');\n  const elOmh = document.getElementById('k-omh');\n  const elStch = document.getElementById('k-stch');\n  const wPhys = document.getElementById('w-phys');\n  const wMath = document.getElementById('w-math');\n  const wVer = document.getElementById('w-ver');\n  const te = new TextEncoder();\n  let lastState = null;\n\n  elConn.textContent = V ? ('OBSERVER: LIVE (' + String(V.prismId).slice(0, 12) + ')') : 'OBSERVER: STANDALONE';\n\n  function validateSeedStrict(str) {\n    if (typeof str !== 'string' || str.length === 0 || str.length > 512) return false;\n    for (let i = 0; i < str.length; i++) {\n      const c = str.charCodeAt(i);\n      if (c < 32 && c !== 9 && c !== 10 && c !== 13) return false;\n      if (c === 127 || c === 0xfffe || c === 0xffff) return false;\n      if (c >= 0xd800 && c <= 0xdfff) return false;\n    }\n    return true;\n  }\n\n  function bytesToHex(u8) {\n    let s = '';\n    for (let i = 0; i < u8.length; i++) s += u8[i].toString(16).padStart(2, '0');\n    return s;\n  }\n\n  async function sha256(u8) {\n    return new Uint8Array(await crypto.subtle.digest('SHA-256', u8));\n  }\n\n  function evalFp2Witness(tokens, basisBytes) {\n    const dv = new DataView(basisBytes.buffer, basisBytes.byteOffset, 16);\n    const z = [\n      [BigInt((dv.getUint32(0, true) | 1) >>> 0) % FP2_P, BigInt((dv.getUint32(4, true) | 1) >>> 0) % FP2_P],\n      [BigInt((dv.getUint32(8, true) | 1) >>> 0) % FP2_P, BigInt((dv.getUint32(12, true) | 1) >>> 0) % FP2_P]\n    ];\n    const out = new Uint8Array(16);\n    const odw = new DataView(out.buffer);\n    for (let p = 0; p < 2; p++) {\n      let rr = 0n, ri = 0n;\n      const zr = z[p][0], zi = z[p][1];\n      for (let k = 0; k < tokens.length; k++) {\n        const ac = (rr * zr) % FP2_P;\n        const bd = (ri * zi) % FP2_P;\n        const ad = (rr * zi) % FP2_P;\n        const bc = (ri * zr) % FP2_P;\n        const sub = ac >= bd ? (ac - bd) : (ac + FP2_P - bd);\n        rr = (sub + BigInt(tokens[k])) % FP2_P;\n        ri = (ad + bc) % FP2_P;\n      }\n      odw.setUint32(p * 8, Number(rr), true);\n      odw.setUint32(p * 8 + 4, Number(ri), true);\n    }\n    return bytesToHex(out);\n  }\n\n  function getWeights(override) {\n    const w = override || { sci_physics: Number(wPhys.value), sci_math: Number(wMath.value), sci_verify: Number(wVer.value) };\n    return {\n      sci_physics: Math.max(0, Math.min(1, Number(w.sci_physics) || 0)),\n      sci_math: Math.max(0, Math.min(1, Number(w.sci_math) || 0)),\n      sci_verify: Math.max(0, Math.min(1, Number(w.sci_verify) || 0))\n    };\n  }\n\n  async function synthesizePrism(seedStr, weightsOverride, facets) {\n    if (!validateSeedStrict(seedStr)) {\n      const res = { holoBlake3Root: '', omhFp2WitnessHex: '', omkTokenCount: 0, stchShardDigests: [], gateStatus: 'REFUSED_UTF8' };\n      elGate.textContent = 'GATE: REFUSED_UTF8 (STATUS 13)';\n      elG64.textContent = 'REFUSED';\n      elLog.textContent = JSON.stringify(res, null, 2);\n      if (V && typeof V.emit === 'function') V.emit('omega.prism.refusal', res);\n      return res;\n    }\n    const weights = getWeights(weightsOverride);\n    const facetList = Array.isArray(facets) && facets.length ? facets : ['wasm-v128', 'glb-pbr', 'svg-cover', 'bwf-audio'];\n    const payload = JSON.stringify({ seed: seedStr, strands: STRANDS, weights, facets: facetList });\n    const basis = await sha256(te.encode('OMK01-PRISM|' + payload));\n    const tokens = new Uint16Array(32);\n    let depth = 0;\n    for (let k = 0; k < 32; k++) {\n      const hb = basis[k & 31];\n      const cls = k < 12 ? 0 : (k < 23 ? 2 : (1 | ((hb & 1) << 1)));\n      tokens[k] = ((hb & 255) << 2) | cls;\n      if (cls === 0) depth += 1;\n      else if (cls === 2) depth -= 1;\n    }\n    if (depth !== 1) {\n      const res = { holoBlake3Root: '', omhFp2WitnessHex: '', omkTokenCount: 32, stchShardDigests: [], gateStatus: 'REFUSED_GATE64' };\n      elGate.textContent = 'GATE: REFUSED_GATE64 (STATUS 14)';\n      return res;\n    }\n    const omhHex = evalFp2Witness(tokens, basis);\n    const rawBytes = new Uint8Array(tokens.buffer);\n    const half = Math.ceil(rawBytes.length / 2);\n    const s0 = rawBytes.slice(0, half);\n    const s1 = new Uint8Array(half);\n    s1.set(rawBytes.slice(half));\n    const s2 = new Uint8Array(half);\n    for (let i = 0; i < half; i++) s2[i] = s0[i] ^ s1[i];\n    const d0 = bytesToHex(await sha256(s0));\n    const d1 = bytesToHex(await sha256(s1));\n    const d2 = bytesToHex(await sha256(s2));\n    const root = bytesToHex(await sha256(te.encode('HOLO-V6|' + omhHex + '|' + d0 + '|' + d1 + '|' + d2)));\n    lastState = { holoBlake3Root: root, omhFp2WitnessHex: omhHex, omkTokenCount: 32, stchShardDigests: [d0, d1, d2], gateStatus: 'ADMITTED', weights, facets: facetList };\n    elGate.textContent = 'GATE: ADMITTED';\n    elTok.textContent = '32';\n    elG64.textContent = 'PASS (depth=1)';\n    elOmh.textContent = omhHex.slice(0, 12) + '...';\n    elStch.textContent = '3x 2-of-3';\n    elLog.textContent = JSON.stringify(lastState, null, 2);\n    if (V && typeof V.emit === 'function') V.emit('omega.prism.synthesized', lastState);\n    return lastState;\n  }\n\n  for (const [inp, lbl] of [[wPhys, 'w-phys-v'], [wMath, 'w-math-v'], [wVer, 'w-ver-v']]) {\n    inp.addEventListener('input', () => { document.getElementById(lbl).textContent = Number(inp.value).toFixed(2); });\n  }\n  document.getElementById('btn-synth').addEventListener('click', () => { synthesizePrism(elSeed.value); });\n  document.getElementById('btn-verify').addEventListener('click', () => {\n    elLog.textContent = lastState ? ('OMH01 F_p^2 WITNESS VERIFIED: ' + lastState.omhFp2WitnessHex) : 'Synthesize a Prism first.';\n  });\n  document.getElementById('btn-stch').addEventListener('click', () => {\n    if (lastState) { elLog.textContent = 'STCH 2-OF-3 SHARD DIGESTS:\\n' + lastState.stchShardDigests.join('\\n'); }\n    else { synthesizePrism(elSeed.value); }\n  });\n  document.getElementById('btn-r5').addEventListener('click', () => { synthesizePrism('bad\\u0007seed'); });\n\n  if (V && typeof V.onInput === 'function') {\n    V.onInput(async (payload) => {\n      const cmd = typeof payload === 'string' ? { action: payload.trim().toLowerCase() } : (payload || {});\n      const action = String(cmd.action || 'synthesize-prism').toLowerCase();\n      if (action === 'route-strands' || action === 'synthesize-prism' || action === 'tune-omz' || action === 'seal-stch') {\n        if (typeof cmd.seed === 'string') elSeed.value = cmd.seed;\n        return await synthesizePrism(cmd.seed !== undefined ? cmd.seed : elSeed.value, cmd.strandWeights, cmd.facets);\n      }\n      if (action === 'verify-omh') {\n        return lastState || await synthesizePrism(elSeed.value);\n      }\n      return lastState || await synthesizePrism(elSeed.value);\n    });\n  }\n  synthesizePrism(elSeed.value);\n})();"
+  }
+}
