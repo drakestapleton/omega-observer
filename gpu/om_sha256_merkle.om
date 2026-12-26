@@ -1,5 +1,5 @@
 om2
-note SPDX-License-Identifier: Apache-2.0
+note SPDX-License-Identifier: MIT
 note om_sha256_merkle.om: Pure seeded-OM-2 FIPS 180-4 SHA-256 verifier for Full-APU
 note Merkle roots and E8_I8 output digests. Reads raw bytes from fd 0 (stdin),
 note prints 64-char lowercase hex SHA-256 digest + newline to fd 1 (stdout).

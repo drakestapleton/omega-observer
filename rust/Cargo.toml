@@ -2,7 +2,7 @@
 name = "omega-uor-adapter"
 version = "0.1.0"
 edition = "2021"
-license = "Apache-2.0"
+license = "MIT"
 description = "Zero-unsafe pure-Omega (OM-2) native worker adapter and CD-22 bit-exact parity/benchmark harness for UOR-Foundation/uor-matmul"
 
 [dependencies]

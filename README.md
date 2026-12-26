@@ -100,4 +100,4 @@ Instead of competing only on dense scalar loops, `omega-observer` ships three ar
 
 ## License
 
-Apache-2.0.
+[MIT License](LICENSE).
