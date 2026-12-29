@@ -90,7 +90,7 @@
 >
 > • Press Room & Print-Ready PDF Brochure: https://www.aienos.com/press/
 > • Live Interactive Workbench: https://www.aienos.com/aien/
-> • Full Whitepaper, JSON Receipts & Source (Apache-2.0): https://github.com/drakestapleton/omega-observer · https://interplane.io/drakestapleton/omega-observer
+> • Full Whitepaper, JSON Receipts & Source (Apache-2.0): https://github.com/drakestapleton/omega-observer
 >
 > Sovereign, not super: intelligence you own, run on hardware you own, and can check yourself.
 
@@ -155,7 +155,7 @@
 
 ### `r/ProgrammingLanguages`
 **Title:** `How our 408-byte-bootstrapped compiler closed an 84.7x ARM64 NEON Q8_dot gap to beat gcc -O3 median — with exact bounds, fuel, and overflow traps`  
-**Body Angle:** Deep dive into `seed/ng/src/a64.om` (`feat/a6-svec-sdot` @ `1da54a5de`), the 17 new ARM64 encodings verified against GNU `objdump` (`289/289`), `91/91` mutation-tested compiler invariants, chunk clamping (`<= 65536` / `<= 32768`) to prove 32-bit lane non-overflow, and exact trap equivalence (`103`, `104`, `101`). Link `https://www.aienos.com/press/` and `https://interplane.io/drakestapleton/omega-mv`.
+**Body Angle:** Deep dive into `seed/ng/src/a64.om` (`feat/a6-svec-sdot` @ `1da54a5de`), the 17 new ARM64 encodings verified against GNU `objdump` (`289/289`), `91/91` mutation-tested compiler invariants, chunk clamping (`<= 65536` / `<= 32768`) to prove 32-bit lane non-overflow, and exact trap equivalence (`103`, `104`, `101`). Link `https://www.aienos.com/press/` and `https://github.com/drakestapleton/omega-mv`.
 
 ---
 

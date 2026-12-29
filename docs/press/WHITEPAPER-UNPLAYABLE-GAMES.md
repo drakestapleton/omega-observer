@@ -3,9 +3,9 @@
 **Author:** Drake Stapleton · **Project:** AienOS & Omega (`omega-mv`, `omega-observer`, `omega-play`)  
 **Date:** 2026-11-26 · **License:** Apache-2.0  
 **Canonical Repositories:**  
-- `omega-observer` (`d079300`): `https://interplane.io/drakestapleton/omega-observer` · `https://github.com/drakestapleton/omega-observer`  
+- `omega-observer` (`d079300`): `https://github.com/drakestapleton/omega-observer`  
 - `omega-play` (`7dba48c5`): `https://github.com/drakestapleton/omega-play`  
-- `omega-mv` (`feat/a6-svec-sdot` @ `1da54a5de`): `https://interplane.io/drakestapleton/omega-mv`  
+- `omega-mv` (`feat/a6-svec-sdot` @ `1da54a5de`): `https://github.com/drakestapleton/omega-mv`  
 - Live Workbench: `https://www.aienos.com/aien/` · Press Room: `https://www.aienos.com/press/`
 
 > **Sovereign Intelligence™ Principle:** *Sovereign, not super — intelligence you own, run on hardware you own, and can check yourself.* Every quantitative claim in this whitepaper is backed by immutable, machine-readable hardware receipts (`MEASURED_DGX_SPARK_GRACE_A64`, `MEASURED_DGX_SPARK_GB10`, `MEASURED_MACBOOK_M2_ARM64`), pinned compiler SHA-256 digests, and an explicit honest-caveats section documenting every measured regression and scope boundary.
@@ -177,7 +177,7 @@ In accordance with Omega's strict evidence discipline, every known limit and reg
 
 ```sh
 # 1. Verify omega-observer receipts & SHA-256 sums
-git clone https://interplane.io/drakestapleton/omega-observer.git
+git clone https://github.com/drakestapleton/omega-observer.git
 cd omega-observer/docs/evidence && shasum -a 256 -c SHA256SUMS.txt
 
 # 2. Rebuild pure-Omega UOR workers & run CD-22 Unplayable Games A/B suite

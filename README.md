@@ -25,7 +25,7 @@ One inspectable, zero-telemetry repository uniting three sovereign components:
 - **Live Browser Arena & 1-Click `.holo` Download:** https://www.aienos.com/v1/#si-play
 - **Direct `.holo` Prism Download:** https://www.aienos.com/assets/omega-play-observer.holo
 - **VerdantUI Observer Host:** https://afflom.github.io/VerdantUI/
-- **Bundled 4-Platform AienOS Download (`sovereign-intelligence`):** https://interplane.io/drakestapleton/sovereign-intelligence
+- **Bundled 4-Platform AienOS Download (`sovereign-intelligence`):** https://github.com/drakestapleton/sovereign-intelligence
 - **Upstream UOR Exact Matmul:** https://github.com/UOR-Foundation/uor-matmul
 
 ## Quickstart (30 Seconds)
